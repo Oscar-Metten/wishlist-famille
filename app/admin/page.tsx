@@ -1,5 +1,6 @@
 "use client";
 
+import { withFrenchDe } from "@/lib/format";
 import { useEffect, useState } from "react";
 import AccountsSection from "@/components/admin/AccountsSection";
 import PasswordSection from "@/components/admin/PasswordSection";
@@ -141,7 +142,7 @@ export default function AdminPage() {
     <ProtectedRoute>
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <Header
-          title={`Les envies de ${user?.displayName || "la famille"}`}
+          title={`Les envies ${withFrenchDe(user?.displayName || "la famille")}`}
           subtitle="Ajoutez vos idées et partagez-les avec vos proches."
           actions={
             <>

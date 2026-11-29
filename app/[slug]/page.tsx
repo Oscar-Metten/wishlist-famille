@@ -10,7 +10,7 @@ import {
   type Item,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { formatPrice, formatUsername } from "@/lib/format";
+import { formatPrice, formatUsername, withFrenchDe } from "@/lib/format";
 import Header from "@/components/header";
 import ContributionPanel from "@/components/contribution-panel";
 import Footer from "@/components/footer";
@@ -82,9 +82,9 @@ export default function PublicWishlistPage() {
             list
               ? [
                   list.ownerDisplayName
-                    ? `Liste de ${list.ownerDisplayName}`
+                    ? `Liste ${withFrenchDe(list.ownerDisplayName)}`
                     : list.ownerUsername
-                      ? `Liste de ${formatUsername(list.ownerUsername)}`
+                      ? `Liste ${withFrenchDe(formatUsername(list.ownerUsername))}`
                       : "",
                   list.description,
                 ]

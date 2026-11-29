@@ -233,8 +233,9 @@ export default function ItemForm({
               className="w-full border rounded-lg p-2 dark:bg-gray-700"
             />
             <p className="text-sm mt-2 text-gray-600 dark:text-gray-300">
-              Choisissez Noël pour garder la surprise. Vos proches pourront
-              ajouter un rappel à leur calendrier.
+              Indiquez quand vous souhaitez recevoir l’argent, par exemple à
+              Noël. Vos proches peuvent déclarer leur participation dès
+              maintenant et ajouter un rappel à leur calendrier.
             </p>
           </div>
         </div>

@@ -17,3 +17,10 @@ export function formatUsername(username: string) {
   const lowercase = username.toLocaleLowerCase("fr-FR");
   return lowercase.charAt(0).toLocaleUpperCase("fr-FR") + lowercase.slice(1);
 }
+
+export function withFrenchDe(name: string) {
+  const trimmed = name.trim();
+  return /^[aeiouyàâäæéèêëîïôöœùûüÿ]/i.test(trimmed)
+    ? `d’${trimmed}`
+    : `de ${trimmed}`;
+}

@@ -33,7 +33,7 @@ export default function ContributionPanel({
       await onChange();
       setEditing(false);
       setMessage(
-        "Participation enregistrée. Le remboursement se fait directement avec le propriétaire du cadeau.",
+        "Montant enregistré. Aucun paiement n’a été effectué : vous pouvez envoyer l’argent directement au propriétaire du cadeau.",
       );
     } catch (e: unknown) {
       setMessage(
@@ -103,23 +103,31 @@ export default function ContributionPanel({
         className="w-full mt-3 accent-indigo-600"
         value={total}
         max={target || 1}
-        aria-label="Part du cadeau financée"
+        aria-label="Part du cadeau couverte par les participations déclarées"
       />
       <p className="font-medium mt-1">
         {remaining ? `${money(remaining)} restants` : "Objectif atteint !"}
       </p>
       <p className="text-sm mt-2 text-gray-600 dark:text-gray-300">
-        Aucun paiement sur le site. Le remboursement se fait directement entre
-        vous.
+        {isOwner
+          ? item.paymentUrl
+            ? "Vue propriétaire : vos proches peuvent participer sans compte. Après avoir enregistré leur montant, ils voient votre lien de remboursement."
+            : "Vue propriétaire : vos proches peuvent participer sans compte, puis vous envoyer l’argent directement."
+          : item.paymentUrl
+            ? "Sans compte : choisissez un montant et enregistrez votre participation. Le lien pour envoyer l’argent s’affichera ensuite."
+            : "Sans compte : choisissez un montant et enregistrez votre participation. Vous pourrez envoyer l’argent directement au propriétaire du cadeau."}
+      </p>
+      <p className="text-sm mt-2 text-gray-600 dark:text-gray-300">
+        Aucun paiement n’est effectué automatiquement.
       </p>
       {item.paymentDate && (
         <p className="mt-3 font-medium">
-          À envoyer à partir du{" "}
+          Envoi de l’argent souhaité à partir du{" "}
           {new Intl.DateTimeFormat("fr-FR", {
             dateStyle: "long",
             timeZone: "UTC",
-          }).format(new Date(item.paymentDate))}{" "}
-          pour garder la surprise.
+          }).format(new Date(item.paymentDate))}
+          . Vous pouvez déclarer votre participation dès maintenant.
         </p>
       )}
       {mine > 0 && !isOwner && (
