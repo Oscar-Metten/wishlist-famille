@@ -51,6 +51,9 @@ export const wishlistItems = sqliteTable("wishlist_items", {
   description: text("description"),
   price: real("price"),
   currency: text("currency").notNull().default("EUR"),
+  giftMode: text("gift_mode").notNull().default("gift"),
+  paymentUrl: text("payment_url"),
+  paymentDate: text("payment_date"),
   quantity: integer("quantity").notNull().default(1),
   imageUrl: text("images"), // Stored as 'images' in DB but exposed as imageUrl
   purchaseUrls: text("purchase_urls", { mode: "json" }).$type<
@@ -98,3 +101,18 @@ export const settings = sqliteTable("settings", {
 export type Wishlist = typeof wishlists.$inferSelect;
 export type WishlistItem = typeof wishlistItems.$inferSelect;
 export type Setting = typeof settings.$inferSelect;
+
+// Amounts are stored in cents; declarations do not process payments.
+export const contributions = sqliteTable("contributions", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => createId()),
+  itemId: text("item_id")
+    .notNull()
+    .references(() => wishlistItems.id, { onDelete: "cascade" }),
+  amountCents: integer("amount_cents").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(unixepoch())`),
+});

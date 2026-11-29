@@ -15,6 +15,7 @@ import {
   users,
   wishlists,
   wishlistItems,
+  contributions,
   initializeDatabase,
 } from "../lib/db";
 import { eq } from "drizzle-orm";
@@ -34,6 +35,10 @@ import * as item from "../app/api/items/[id]/route";
 import * as reorder from "../app/api/items/[id]/reorder/route";
 import * as listReorder from "../app/api/wishlists/[id]/reorder/route";
 import * as claims from "../app/api/public/items/[id]/claim/route";
+import * as participation from "../app/api/public/items/[id]/contribution/route";
+import * as publicLists from "../app/api/public/wishlists/route";
+import * as publicList from "../app/api/[slug]/route";
+import { paymentReminder } from "../lib/reminder";
 import * as cancellations from "../app/api/public/items/[id]/unclaim/route";
 import * as uploads from "../app/uploads/route";
 import * as images from "../app/uploads/[...path]/route";
@@ -358,6 +363,174 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
     req("/x", "PATCH", { isPublic: true }, alice),
     context(al.id),
   );
+  await t.test(
+    "pseudo visible sur les listes publiques sans exposer le compte",
+    async () => {
+      const data = await (await publicLists.GET(req("/x"))).json();
+      const visible = data.wishlists.find((l: any) => l.id === al.id);
+      assert.equal(visible.ownerUsername, "alice");
+      assert.equal(visible.ownerId, undefined);
+      assert.equal(visible.passwordHash, undefined);
+      assert.equal(
+        data.wishlists.some((l: any) => l.id === bl.id),
+        false,
+      );
+      const page = await (
+        await publicList.GET(req("/x"), {
+          params: Promise.resolve({ slug: al.slug }),
+        })
+      ).json();
+      assert.equal(page.wishlist.ownerUsername, "alice");
+    },
+  );
+  await t.test(
+    "participation : plafond, montant exact, preuve privée et remboursement à Noël",
+    async () => {
+      const create = (body: unknown) =>
+        items.POST(req("/x", "POST", body, alice), context(al.id));
+      for (const body of [
+        { name: "NAS", giftMode: "contribution" },
+        { name: "NAS", giftMode: "contribution", price: 0 },
+        { name: "NAS", giftMode: "contribution", price: 500.001 },
+        {
+          name: "NAS",
+          giftMode: "contribution",
+          price: 500,
+          paymentUrl: "javascript:alert(1)",
+        },
+        {
+          name: "NAS",
+          giftMode: "contribution",
+          price: 500,
+          paymentUrl: "http://paypal.me/test",
+        },
+        {
+          name: "NAS",
+          giftMode: "contribution",
+          price: 500,
+          paymentDate: "2026-02-30",
+        },
+      ])
+        assert.equal((await create(body)).status, 400);
+      const created = await create({
+        name: "NAS déjà acheté",
+        giftMode: "contribution",
+        price: 500,
+        paymentUrl: "https://paypal.me/exemple",
+        paymentDate: "2026-12-25",
+      });
+      assert.equal(created.status, 200, await created.clone().text());
+      const nas = (await created.json()).item;
+      const save = (amount: unknown, cookie = "") =>
+        participation.POST(
+          req("/x", "POST", { amount }, cookie),
+          context(nas.id),
+        );
+      assert.equal((await save(50, alice)).status, 403);
+      assert.equal(
+        (
+          await participation.POST(
+            req("/x", "POST", { amount: 50 }),
+            context(gift.id),
+          )
+        ).status,
+        409,
+      );
+      assert.equal(
+        (await claims.POST(req("/x", "POST", {}), context(nas.id))).status,
+        409,
+      );
+      for (const invalid of [
+        0,
+        -10,
+        "0.001",
+        "1e2",
+        "50x",
+        null,
+        [],
+        "Infinity",
+      ])
+        assert.equal((await save(invalid)).status, 400);
+      const saved = await save("50,25");
+      assert.equal(saved.status, 200);
+      const ownCookie = `participation_${nas.id}=${saved.cookies.get(`participation_${nas.id}`)!.value}`;
+      assert.ok(saved.cookies.get(`participation_${nas.id}`)?.httpOnly);
+      const view = async (cookie = "") =>
+        (
+          await (
+            await items.GET(req("/x", "GET", undefined, cookie), context(al.id))
+          ).json()
+        ).items.find((i: any) => i.id === nas.id);
+      let state = await view();
+      assert.equal(state.contributionTotalCents, 5025);
+      assert.equal(state.myContributionCents, 0);
+      assert.equal(state.tokenHash, undefined);
+      assert.equal(state.paymentDate, "2026-12-25");
+      assert.equal((await view(ownCookie)).myContributionCents, 5025);
+      assert.equal((await view(alice)).contributionTotalCents, 5025);
+      assert.equal((await save(50, ownCookie)).status, 200);
+      assert.equal(
+        (await view()).contributionCount,
+        1,
+        "Modifier remplace le montant",
+      );
+      const parallel = await Promise.all([save(450), save(450)]);
+      assert.deepEqual(parallel.map((r) => r.status).sort(), [200, 409]);
+      const otherCookie = `participation_${nas.id}=${parallel.find((r) => r.ok)!.cookies.get(`participation_${nas.id}`)!.value}`;
+      state = await view();
+      assert.equal(state.contributionTotalCents, 50000);
+      assert.equal((await save(1)).status, 409);
+      assert.equal((await save(51, ownCookie)).status, 409);
+      assert.equal(
+        (await participation.DELETE(req("/x", "DELETE"), context(nas.id)))
+          .status,
+        403,
+      );
+      for (const body of [
+        { giftMode: "gift" },
+        { currency: "USD" },
+        { price: 499 },
+      ])
+        assert.equal(
+          (await item.PATCH(req("/x", "PATCH", body, alice), context(nas.id)))
+            .status,
+          409,
+        );
+      assert.equal(
+        (
+          await participation.DELETE(
+            req("/x", "DELETE", undefined, ownCookie),
+            context(nas.id),
+          )
+        ).status,
+        200,
+      );
+      assert.equal((await view()).contributionTotalCents, 45000);
+      await item.PATCH(
+        req("/x", "PATCH", { isArchived: true }, alice),
+        context(nas.id),
+      );
+      assert.equal((await save(20)).status, 404);
+      assert.equal(
+        (
+          await participation.DELETE(
+            req("/x", "DELETE", undefined, otherCookie),
+            context(nas.id),
+          )
+        ).status,
+        200,
+      );
+      await item.DELETE(req("/x", "DELETE", undefined, alice), context(nas.id));
+      assert.equal(
+        db
+          .select()
+          .from(contributions)
+          .where(eq(contributions.itemId, nas.id))
+          .all().length,
+        0,
+      );
+    },
+  );
   let proof = "";
   await t.test(
     "réservation atomique et annulation avec preuve seulement",
@@ -438,6 +611,15 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
           .status,
         200,
       );
+      assert.equal(
+        (
+          await participation.POST(
+            req("/x", "POST", { amount: 50 }),
+            context(gift.id),
+          )
+        ).status,
+        403,
+      );
       const unlock = await lock.POST(
         req("/api/lock", "POST", { password: "Family-password-123" }),
       );
@@ -502,3 +684,29 @@ test("Protection des mutations contre les origines externes", () => {
   );
 });
 test.after(() => rmSync(dir, { recursive: true, force: true }));
+
+test("rappel calendrier : date de Noël, montant et texte échappé", () => {
+  const calendar = paymentReminder({
+    date: "2026-12-25",
+    itemName: "NAS\nBEGIN:EVIL",
+    amount: "50,00 €",
+    paymentUrl: "https://paypal.me/exemple",
+    uid: "test",
+    now: new Date("2026-11-29T12:00:00Z"),
+  });
+  assert.match(calendar, /DTSTART:20261225T090000/);
+  assert.match(calendar, /BEGIN:VALARM/);
+  assert.match(calendar, /DTSTAMP:20261129T120000Z/);
+  assert.equal(calendar.includes("\r\nBEGIN:EVIL"), false);
+  assert.ok(calendar.replace(/\r\n /g, "").includes("50\\,00 €"));
+  for (const line of calendar.split("\r\n"))
+    assert.ok(Buffer.byteLength(line) <= 75);
+  assert.throws(() =>
+    paymentReminder({
+      date: "2026-02-30",
+      itemName: "NAS",
+      amount: "50 €",
+      uid: "test",
+    }),
+  );
+});

@@ -90,9 +90,31 @@ export default function ItemCard({
                 {item.description}
               </p>
             )}
+            {item.giftMode === "contribution" && (
+              <p className="mt-2 text-sm text-indigo-700 dark:text-indigo-300">
+                {formatPrice(
+                  (item.contributionTotalCents || 0) / 100,
+                  item.currency,
+                )}{" "}
+                de participations déclarées
+                {" · "}
+                {formatPrice(
+                  Math.max(
+                    0,
+                    (item.price || 0) -
+                      (item.contributionTotalCents || 0) / 100,
+                  ),
+                  item.currency,
+                )}{" "}
+                restants
+              </p>
+            )}
             {item.price !== null && (
               <p className="text-base text-gray-500 dark:text-gray-400 mt-1">
-                Environ {formatPrice(item.price, item.currency)}
+                {item.giftMode === "contribution"
+                  ? "Déjà acheté : "
+                  : "Environ "}
+                {formatPrice(item.price, item.currency)}
               </p>
             )}
           </div>

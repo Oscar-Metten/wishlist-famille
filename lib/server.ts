@@ -4,6 +4,8 @@ import {
   wishlists,
   wishlistItems,
   settings,
+  users,
+  contributions,
   type WishlistItem,
 } from "./db";
 import { eq } from "drizzle-orm";
@@ -99,6 +101,9 @@ export function safeItem(
   const { claimedByToken, ...safe } = item;
   return {
     ...safe,
+    ...(item.giftMode === "contribution"
+      ? contributionSummary(item.id, request)
+      : {}),
     claimedAt: hideClaims ? null : safe.claimedAt,
     claimedByName: hideClaims ? null : safe.claimedByName,
     claimedByNote: hideClaims ? null : safe.claimedByNote,
@@ -128,6 +133,33 @@ export function validImage(value: unknown) {
   } catch {}
   return fail(400, "Adresse d’image invalide.");
 }
+export function publicList(list: typeof wishlists.$inferSelect) {
+  const owner = list.ownerId
+    ? db
+        .select({ username: users.username })
+        .from(users)
+        .where(eq(users.id, list.ownerId))
+        .get()
+    : null;
+  const { ownerId: _, ...safe } = list;
+  return { ...safe, ownerUsername: owner?.username || null };
+}
+export function contributionSummary(itemId: string, request: NextRequest) {
+  const rows = db
+    .select()
+    .from(contributions)
+    .where(eq(contributions.itemId, itemId))
+    .all();
+  const proof = tokenHash(
+    request.cookies.get(`participation_${itemId}`)?.value || "",
+  );
+  return {
+    contributionTotalCents: rows.reduce((sum, row) => sum + row.amountCents, 0),
+    contributionCount: rows.length,
+    myContributionCents:
+      rows.find((row) => row.tokenHash === proof)?.amountCents || 0,
+  };
+}
 export function itemData(body: Record<string, unknown>) {
   const name = text(body.name, 200);
   if (!name) fail(400, "Le nom du cadeau est obligatoire.");
@@ -137,6 +169,44 @@ export function itemData(body: Record<string, unknown>) {
       : Number(body.price);
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 1e8))
     fail(400, "Prix invalide.");
+  if (
+    body.giftMode != null &&
+    body.giftMode !== "gift" &&
+    body.giftMode !== "contribution"
+  )
+    fail(400, "Type de cadeau invalide.");
+  const giftMode = body.giftMode === "contribution" ? "contribution" : "gift";
+  if (
+    giftMode === "contribution" &&
+    (price === null ||
+      price <= 0 ||
+      Math.abs(price * 100 - Math.round(price * 100)) > 0.000001)
+  )
+    fail(
+      400,
+      "Indiquez le coût du cadeau déjà acheté, avec deux décimales maximum.",
+    );
+  const paymentUrl = text(body.paymentUrl, 2000);
+  if (paymentUrl) {
+    try {
+      const url = new URL(paymentUrl);
+      if (url.protocol !== "https:" || url.username || url.password)
+        return fail(
+          400,
+          "Le lien de paiement doit être une adresse HTTPS sans identifiants.",
+        );
+    } catch {
+      return fail(400, "Lien de paiement invalide.");
+    }
+  }
+  const paymentDate = text(body.paymentDate, 10);
+  if (
+    paymentDate &&
+    (!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) ||
+      !Number.isFinite(Date.parse(paymentDate)) ||
+      new Date(paymentDate).toISOString().slice(0, 10) !== paymentDate)
+  )
+    fail(400, "Date de remboursement invalide.");
   const currency = text(body.currency || "EUR", 3).toUpperCase();
   if (!["EUR", "USD", "GBP", "CHF", "CAD"].includes(currency))
     fail(400, "Devise invalide.");
@@ -167,6 +237,9 @@ export function itemData(body: Record<string, unknown>) {
     imageUrl: validImage(body.imageUrl),
     purchaseUrls,
     quantity: 1,
+    giftMode,
+    paymentUrl: giftMode === "contribution" ? paymentUrl || null : null,
+    paymentDate: giftMode === "contribution" ? paymentDate || null : null,
   };
 }
 export function listData(body: Record<string, unknown>) {

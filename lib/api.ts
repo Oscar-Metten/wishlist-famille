@@ -72,6 +72,7 @@ export const authApi = {
 
 // Wishlist types
 export interface Wishlist {
+  ownerUsername?: string | null;
   isOwner?: boolean;
   id: string;
   name: string;
@@ -86,6 +87,12 @@ export interface Wishlist {
 }
 
 export interface Item {
+  giftMode: "gift" | "contribution";
+  paymentUrl: string | null;
+  paymentDate: string | null;
+  contributionTotalCents?: number;
+  contributionCount?: number;
+  myContributionCents?: number;
   canCancel?: boolean;
   id: string;
   wishlistId: string;
@@ -366,5 +373,26 @@ export const settingsApi = {
       body: JSON.stringify(settings),
     });
     return handleResponse<{ success: boolean; message: string }>(response);
+  },
+};
+
+export const contributionsApi = {
+  async save(itemId: string, amount: string) {
+    return handleResponse(
+      await fetch(`/api/public/items/${itemId}/contribution`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount }),
+      }),
+    );
+  },
+  async cancel(itemId: string) {
+    return handleResponse(
+      await fetch(`/api/public/items/${itemId}/contribution`, {
+        method: "DELETE",
+        credentials: "include",
+      }),
+    );
   },
 };

@@ -28,6 +28,7 @@ export default function ItemForm({
       price: null,
       currency: "EUR",
       quantity: 1,
+      giftMode: "gift",
       imageUrl: "",
       purchaseUrls: [],
     },
@@ -148,6 +149,96 @@ export default function ItemForm({
             "Les champs déjà remplis sont conservés. Certaines boutiques demandent une saisie manuelle."}
         </p>
       </div>
+      <fieldset className="mb-5 space-y-2">
+        <legend className="font-medium mb-2">Type de cadeau</legend>
+        <label className="flex gap-2 items-center">
+          <input
+            type="radio"
+            name={`${fieldId}-mode`}
+            checked={(formData.giftMode || "gift") === "gift"}
+            onChange={() =>
+              setFormData((prev) => ({ ...prev, giftMode: "gift" }))
+            }
+          />
+          Idée cadeau à offrir
+        </label>
+        <label className="flex gap-2 items-center">
+          <input
+            type="radio"
+            name={`${fieldId}-mode`}
+            checked={formData.giftMode === "contribution"}
+            onChange={() => {
+              const now = new Date();
+              const year =
+                now.getFullYear() +
+                (now.getMonth() === 11 && now.getDate() > 25 ? 1 : 0);
+              setFormData((prev) => ({
+                ...prev,
+                giftMode: "contribution",
+                paymentDate: prev.paymentDate || `${year}-12-25`,
+              }));
+            }}
+          />
+          Déjà acheté — participation libre
+        </label>
+        {formData.giftMode === "contribution" && (
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            Indiquez le coût total de votre achat. Vos proches pourront déclarer
+            un montant pour vous aider à le financer. Le remboursement se fait
+            directement entre vous, en dehors du site.
+          </p>
+        )}
+      </fieldset>
+      {formData.giftMode === "contribution" && (
+        <div className="mb-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              className="block font-medium mb-1"
+              htmlFor={`${fieldId}-payment`}
+            >
+              Lien de remboursement (facultatif)
+            </label>
+            <input
+              id={`${fieldId}-payment`}
+              type="url"
+              placeholder="https://paypal.me/votre-pseudo"
+              value={formData.paymentUrl || ""}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, paymentUrl: e.target.value }))
+              }
+              className="w-full border rounded-lg p-2 dark:bg-gray-700"
+            />
+            <p className="text-sm mt-2 text-gray-600 dark:text-gray-300">
+              PayPal.Me, ou un lien Wero si votre application bancaire permet de
+              le partager. Vérifiez sa validité avant Noël.
+            </p>
+          </div>
+          <div>
+            <label
+              className="block font-medium mb-1"
+              htmlFor={`${fieldId}-payment-date`}
+            >
+              Envoyer l’argent à partir du (facultatif)
+            </label>
+            <input
+              id={`${fieldId}-payment-date`}
+              type="date"
+              value={formData.paymentDate || ""}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  paymentDate: e.target.value,
+                }))
+              }
+              className="w-full border rounded-lg p-2 dark:bg-gray-700"
+            />
+            <p className="text-sm mt-2 text-gray-600 dark:text-gray-300">
+              Choisissez Noël pour garder la surprise. Vos proches pourront
+              ajouter un rappel à leur calendrier.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
           <label
@@ -172,13 +263,16 @@ export default function ItemForm({
             htmlFor={`${fieldId}-price`}
             className="block text-base font-medium text-gray-700 dark:text-gray-300 mb-1"
           >
-            Prix approximatif
+            {formData.giftMode === "contribution"
+              ? "Coût du cadeau déjà acheté *"
+              : "Prix approximatif"}
           </label>
           <input
             id={`${fieldId}-price`}
             type="number"
             step="0.01"
-            min="0"
+            min={formData.giftMode === "contribution" ? "0.01" : "0"}
+            required={formData.giftMode === "contribution"}
             className="w-full px-2 py-1.5 text-base border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
             value={formData.price || ""}
             onChange={(e) =>

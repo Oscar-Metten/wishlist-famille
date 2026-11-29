@@ -51,6 +51,26 @@ export function getDb() {
     if (!columns.some((c) => c.name === name))
       sqlite.exec(`ALTER TABLE wishlists ADD COLUMN ${name} ${definition}`);
   }
+  const itemColumns = sqlite.pragma("table_info(wishlist_items)") as {
+    name: string;
+  }[];
+  for (const [name, definition] of Object.entries({
+    gift_mode: "TEXT NOT NULL DEFAULT 'gift'",
+    payment_url: "TEXT",
+    payment_date: "TEXT",
+  })) {
+    if (!itemColumns.some((c) => c.name === name))
+      sqlite.exec(
+        `ALTER TABLE wishlist_items ADD COLUMN ${name} ${definition}`,
+      );
+  }
+  sqlite.exec(`CREATE TABLE IF NOT EXISTS contributions (
+    id TEXT PRIMARY KEY NOT NULL,
+    item_id TEXT NOT NULL REFERENCES wishlist_items(id) ON DELETE CASCADE,
+    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at INTEGER NOT NULL DEFAULT (unixepoch())
+  ); CREATE INDEX IF NOT EXISTS contributions_item_idx ON contributions(item_id);`);
   // Bootstrap once. Existing credentials are never overwritten at subsequent starts.
   const count = sqlite.prepare("SELECT count(*) AS n FROM users").get() as {
     n: number;

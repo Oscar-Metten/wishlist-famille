@@ -32,6 +32,8 @@ export async function POST(
         .get();
     if (!item || item.isArchived || !list?.isPublic)
       return fail(404, "Cadeau introuvable.");
+    if (item.giftMode === "contribution")
+      fail(409, "Ce cadeau est déjà acheté : utilisez la participation.");
     if (session(r)?.id === list.ownerId)
       fail(403, "Vous ne pouvez pas réserver vos propres cadeaux.");
     const body = await r.json(),
@@ -47,6 +49,8 @@ export async function POST(
       .where(
         and(
           eq(wishlistItems.id, item.id),
+          eq(wishlistItems.giftMode, "gift"),
+          eq(wishlistItems.isArchived, false),
           isNull(wishlistItems.claimedByToken),
         ),
       )

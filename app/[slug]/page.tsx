@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { formatPrice } from "@/lib/format";
 import Header from "@/components/header";
+import ContributionPanel from "@/components/contribution-panel";
 import Footer from "@/components/footer";
 import PasswordLockGuard from "@/components/password-lock-guard";
 export default function PublicWishlistPage() {
@@ -77,7 +78,16 @@ export default function PublicWishlistPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <Header
           title={list?.name || "Liste de cadeaux"}
-          subtitle={list?.description || undefined}
+          subtitle={
+            list
+              ? [
+                  list.ownerUsername ? `Liste de @${list.ownerUsername}` : "",
+                  list.description,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : undefined
+          }
           imageUrl={list?.imageUrl || undefined}
         />
         <main className="max-w-5xl mx-auto p-4 sm:p-8">
@@ -154,7 +164,10 @@ export default function PublicWishlistPage() {
                         </p>
                         {item.price !== null && (
                           <p className="mt-4 text-lg font-semibold">
-                            Environ {formatPrice(item.price, item.currency)}
+                            {item.giftMode === "contribution"
+                              ? "Déjà acheté : "
+                              : "Environ "}
+                            {formatPrice(item.price, item.currency)}
                           </p>
                         )}
                         <div className="flex flex-wrap gap-2 mt-4">
@@ -170,67 +183,75 @@ export default function PublicWishlistPage() {
                             </a>
                           ))}
                         </div>
-                        {!list?.isOwner && (
-                          <div className="mt-5">
-                            {item.claimedAt ? (
-                              <>
-                                <p className="font-medium text-green-700 dark:text-green-300">
-                                  Déjà réservé par{" "}
-                                  {item.claimedByName || "un proche"}
-                                </p>
-                                {item.canCancel && (
+                        {item.giftMode === "contribution" ? (
+                          <ContributionPanel
+                            item={item}
+                            isOwner={!!list?.isOwner}
+                            onChange={load}
+                          />
+                        ) : (
+                          !list?.isOwner && (
+                            <div className="mt-5">
+                              {item.claimedAt ? (
+                                <>
+                                  <p className="font-medium text-green-700 dark:text-green-300">
+                                    Déjà réservé par{" "}
+                                    {item.claimedByName || "un proche"}
+                                  </p>
+                                  {item.canCancel && (
+                                    <button
+                                      disabled={busy}
+                                      onClick={() => cancel(item.id)}
+                                      className="underline text-sm mt-2"
+                                    >
+                                      Annuler ma réservation
+                                    </button>
+                                  )}
+                                </>
+                              ) : claimId === item.id ? (
+                                <form
+                                  onSubmit={(e) => reserve(e, item.id)}
+                                  className="space-y-3"
+                                >
+                                  <label className="block">
+                                    Votre prénom (facultatif)
+                                    <input
+                                      maxLength={80}
+                                      value={name}
+                                      onChange={(e) => setName(e.target.value)}
+                                      className="block border rounded p-2 mt-1 dark:bg-gray-900"
+                                    />
+                                  </label>
+                                  <p className="text-sm text-gray-500">
+                                    La réservation sera visible des autres
+                                    proches. L’achat se fait directement auprès
+                                    de la boutique.
+                                  </p>
                                   <button
                                     disabled={busy}
-                                    onClick={() => cancel(item.id)}
-                                    className="underline text-sm mt-2"
+                                    className="bg-indigo-600 text-white rounded px-4 py-2 disabled:opacity-50"
                                   >
-                                    Annuler ma réservation
+                                    Confirmer la réservation
                                   </button>
-                                )}
-                              </>
-                            ) : claimId === item.id ? (
-                              <form
-                                onSubmit={(e) => reserve(e, item.id)}
-                                className="space-y-3"
-                              >
-                                <label className="block">
-                                  Votre prénom (facultatif)
-                                  <input
-                                    maxLength={80}
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    className="block border rounded p-2 mt-1 dark:bg-gray-900"
-                                  />
-                                </label>
-                                <p className="text-sm text-gray-500">
-                                  La réservation sera visible des autres
-                                  proches. L’achat se fait directement auprès de
-                                  la boutique.
-                                </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => setClaimId("")}
+                                    className="ml-3 underline"
+                                  >
+                                    Annuler
+                                  </button>
+                                </form>
+                              ) : (
                                 <button
                                   disabled={busy}
-                                  className="bg-indigo-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                                  onClick={() => setClaimId(item.id)}
+                                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
                                 >
-                                  Confirmer la réservation
+                                  Je m’occupe de ce cadeau
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setClaimId("")}
-                                  className="ml-3 underline"
-                                >
-                                  Annuler
-                                </button>
-                              </form>
-                            ) : (
-                              <button
-                                disabled={busy}
-                                onClick={() => setClaimId(item.id)}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
-                              >
-                                Je m’occupe de ce cadeau
-                              </button>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          )
                         )}
                       </div>
                     </article>

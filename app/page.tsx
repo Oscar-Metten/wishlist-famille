@@ -93,6 +93,11 @@ export default function Home() {
                         </div>
                       )}
                       <div className="p-8 flex-1">
+                        <p className="text-base font-semibold text-indigo-700 dark:text-indigo-300 mb-2">
+                          {wishlist.ownerUsername
+                            ? `Liste de @${wishlist.ownerUsername}`
+                            : "Liste de la famille"}
+                        </p>
                         <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
                           {wishlist.name}
                         </h3>

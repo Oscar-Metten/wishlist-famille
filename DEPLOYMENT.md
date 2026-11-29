@@ -37,3 +37,13 @@ L’annulation repose sur un cookie privé propre au navigateur ayant réservé.
 ## Import des boutiques
 
 L’application accepte des pages produit publiques HTTP/HTTPS sur les ports standard. Elle exploite les informations présentes dans la page, sans comparateur ni suivi automatique des prix. Les boutiques protégées ou reposant uniquement sur JavaScript peuvent nécessiter une saisie manuelle. Les téléchargements sont limités en durée et en taille. Les images importées par lien restent hébergées chez la boutique ; pour en conserver une copie locale, l’importer comme fichier.
+
+## Cadeaux déjà achetés et participations
+
+Dans le formulaire d’un cadeau, choisir **Déjà acheté — participation libre** et saisir le coût total. Les visiteurs déclarent leur participation ; le total et le reste à financer sont visibles, y compris par le propriétaire. Le site ne reçoit aucun argent et ne vérifie pas les paiements. Les réservations des cadeaux classiques restent masquées au propriétaire.
+
+Un lien HTTPS de remboursement est facultatif (par exemple PayPal.Me, ou un lien Wero partageable si la banque en propose un). Il est affiché après la déclaration de participation. Ne pas utiliser un lien dont la durée de validité expire avant la date prévue. Pour garder la surprise, le propriétaire peut choisir une date de remboursement, proposée au 25 décembre. Chaque participant peut télécharger un rappel `.ics`, à ouvrir puis importer dans son calendrier : alerte à 9 h dans le fuseau de son calendrier le jour choisi. Aucun courriel ni rappel n’est envoyé par le serveur.
+
+Une participation peut être modifiée ou annulée uniquement depuis le navigateur qui l’a déclarée (cookie privé conservé un an). Effacer ses cookies fait perdre cette possibilité. Le plafond du cadeau est vérifié côté serveur, même lors de demandes simultanées. Avec des participations, la devise et le type ne sont plus modifiables ; le coût ne peut pas être réduit sous le total déclaré.
+
+La mise à jour ajoute automatiquement les colonnes et la table nécessaires au démarrage et conserve les listes, comptes, cadeaux, photos et réservations existants. Sauvegarder le volume complet avant le redémarrage, comme pour toute mise à jour.
