@@ -95,9 +95,11 @@ export default function Home() {
                       )}
                       <div className="p-8 flex-1">
                         <p className="text-base font-semibold text-indigo-700 dark:text-indigo-300 mb-2">
-                          {wishlist.ownerUsername
-                            ? `Liste de ${formatUsername(wishlist.ownerUsername)}`
-                            : "Liste de la famille"}
+                          {wishlist.ownerDisplayName
+                            ? `Liste de ${wishlist.ownerDisplayName}`
+                            : wishlist.ownerUsername
+                              ? `Liste de ${formatUsername(wishlist.ownerUsername)}`
+                              : "Liste de la famille"}
                         </p>
                         <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
                           {wishlist.name}

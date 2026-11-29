@@ -81,9 +81,11 @@ export default function PublicWishlistPage() {
           subtitle={
             list
               ? [
-                  list.ownerUsername
-                    ? `Liste de ${formatUsername(list.ownerUsername)}`
-                    : "",
+                  list.ownerDisplayName
+                    ? `Liste de ${list.ownerDisplayName}`
+                    : list.ownerUsername
+                      ? `Liste de ${formatUsername(list.ownerUsername)}`
+                      : "",
                   list.description,
                 ]
                   .filter(Boolean)

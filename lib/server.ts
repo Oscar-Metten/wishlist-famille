@@ -136,13 +136,17 @@ export function validImage(value: unknown) {
 export function publicList(list: typeof wishlists.$inferSelect) {
   const owner = list.ownerId
     ? db
-        .select({ username: users.username })
+        .select({ username: users.username, displayName: users.displayName })
         .from(users)
         .where(eq(users.id, list.ownerId))
         .get()
     : null;
   const { ownerId: _, ...safe } = list;
-  return { ...safe, ownerUsername: owner?.username || null };
+  return {
+    ...safe,
+    ownerUsername: owner?.username || null,
+    ownerDisplayName: owner?.displayName || null,
+  };
 }
 export function contributionSummary(itemId: string, request: NextRequest) {
   const rows = db

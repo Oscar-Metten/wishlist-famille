@@ -73,6 +73,7 @@ export const authApi = {
 // Wishlist types
 export interface Wishlist {
   ownerUsername?: string | null;
+  ownerDisplayName?: string | null;
   isOwner?: boolean;
   id: string;
   name: string;
