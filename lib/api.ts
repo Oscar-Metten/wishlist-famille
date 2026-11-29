@@ -88,6 +88,7 @@ export interface Wishlist {
 }
 
 export interface Item {
+  imageUrls?: string[];
   giftMode: "gift" | "contribution";
   paymentUrl: string | null;
   paymentDate: string | null;

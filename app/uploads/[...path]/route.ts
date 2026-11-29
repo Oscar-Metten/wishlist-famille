@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, sql } from "drizzle-orm";
 import { db, wishlists, wishlistItems } from "@/lib/db";
 import { session, visitorAllowed } from "@/lib/server";
 export async function GET(
@@ -35,7 +35,10 @@ export async function GET(
     .innerJoin(wishlists, eq(wishlists.id, wishlistItems.wishlistId))
     .where(
       and(
-        eq(wishlistItems.imageUrl, imageUrl),
+        or(
+          eq(wishlistItems.imageUrl, imageUrl),
+          sql`EXISTS (SELECT 1 FROM json_each(${wishlistItems.imageUrls}) WHERE json_each.value = ${imageUrl})`,
+        ),
         eq(wishlistItems.isArchived, false),
         user
           ? or(eq(wishlists.isPublic, true), eq(wishlists.ownerId, user.id))

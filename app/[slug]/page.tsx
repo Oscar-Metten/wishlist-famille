@@ -12,6 +12,8 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { formatPrice, formatUsername, withFrenchDe } from "@/lib/format";
 import Header from "@/components/header";
+import ItemGallery from "@/components/item-gallery";
+import { itemImageUrls } from "@/lib/item-images";
 import ContributionPanel from "@/components/contribution-panel";
 import Footer from "@/components/footer";
 import PasswordLockGuard from "@/components/password-lock-guard";
@@ -152,15 +154,10 @@ export default function PublicWishlistPage() {
                       key={item.id}
                       className="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex flex-col md:flex-row"
                     >
-                      {item.imageUrl && (
-                        <div className="md:w-56 shrink-0 bg-white">
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="w-full h-56 object-contain p-4"
-                          />
-                        </div>
-                      )}
+                      <ItemGallery
+                        images={itemImageUrls(item)}
+                        name={item.name}
+                      />
                       <div className="p-6 flex-1 min-w-0">
                         <h2 className="text-xl font-bold">{item.name}</h2>
                         <p className="mt-3 whitespace-pre-line text-gray-600 dark:text-gray-300">

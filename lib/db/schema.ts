@@ -55,7 +55,11 @@ export const wishlistItems = sqliteTable("wishlist_items", {
   paymentUrl: text("payment_url"),
   paymentDate: text("payment_date"),
   quantity: integer("quantity").notNull().default(1),
-  imageUrl: text("images"), // Stored as 'images' in DB but exposed as imageUrl
+  imageUrl: text("images"), // Primary photo retained for compatibility.
+  imageUrls: text("image_urls", { mode: "json" })
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'`),
   purchaseUrls: text("purchase_urls", { mode: "json" }).$type<
     Array<{
       label: string;

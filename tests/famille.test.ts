@@ -359,6 +359,145 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
       );
     },
   );
+  await t.test(
+    "galerie : plusieurs photos, compatibilité et accès aux photos secondaires",
+    async () => {
+      const form = new FormData();
+      form.set("type", "item");
+      form.set(
+        "file",
+        new File(
+          [
+            Buffer.from(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1X8AAAAASUVORK5CYII=",
+              "base64",
+            ),
+          ],
+          "inspiration.png",
+          { type: "image/png" },
+        ),
+      );
+      const upload = await uploads.POST(
+        new NextRequest("http://localhost:3000/uploads", {
+          method: "POST",
+          headers: { cookie: alice },
+          body: form,
+        }),
+      );
+      assert.equal(upload.status, 200);
+      const photo = (await upload.json()).url;
+      const photoContext = {
+        params: Promise.resolve({ path: photo.split("/").slice(2) }),
+      };
+      const first = "https://example.com/front.jpg",
+        last = "https://example.com/style.jpg";
+      const created = await items.POST(
+        req(
+          "/x",
+          "POST",
+          { name: "Idées de style", imageUrls: [first, photo, last, first] },
+          alice,
+        ),
+        context(al.id),
+      );
+      assert.equal(created.status, 200, await created.clone().text());
+      const gallery = (await created.json()).item;
+      assert.deepEqual(gallery.imageUrls, [first, photo, last]);
+      assert.equal(gallery.imageUrl, first);
+      assert.equal((await images.GET(req(photo), photoContext)).status, 404);
+      assert.equal(
+        (await images.GET(req(photo, "GET", undefined, bob), photoContext))
+          .status,
+        404,
+      );
+      assert.equal(
+        (await images.GET(req(photo, "GET", undefined, alice), photoContext))
+          .status,
+        200,
+      );
+      await list.PATCH(
+        req("/x", "PATCH", { isPublic: true }, alice),
+        context(al.id),
+      );
+      assert.equal(
+        (await images.GET(req(photo), photoContext)).status,
+        200,
+        "Une photo secondaire d’une liste publique est accessible",
+      );
+      for (const imageUrls of [
+        "https://example.com/x.jpg",
+        [123],
+        ["javascript:alert(1)"],
+        ["file:///etc/passwd"],
+        Array(11).fill(first),
+      ])
+        assert.equal(
+          (
+            await item.PATCH(
+              req("/x", "PATCH", { imageUrls }, alice),
+              context(gallery.id),
+            )
+          ).status,
+          400,
+        );
+      const reordered = await item.PATCH(
+        req("/x", "PATCH", { imageUrls: [last, first, photo] }, alice),
+        context(gallery.id),
+      );
+      assert.deepEqual((await reordered.json()).item.imageUrls, [
+        last,
+        first,
+        photo,
+      ]);
+      const renamed = await item.PATCH(
+        req("/x", "PATCH", { name: "Nouveau nom" }, alice),
+        context(gallery.id),
+      );
+      assert.equal(
+        (await renamed.json()).item.imageUrl,
+        last,
+        "Un changement de nom conserve la galerie",
+      );
+      const cleared = await item.PATCH(
+        req("/x", "PATCH", { imageUrls: [] }, alice),
+        context(gallery.id),
+      );
+      const empty = (await cleared.json()).item;
+      assert.deepEqual(empty.imageUrls, []);
+      assert.equal(empty.imageUrl, null);
+      assert.equal(
+        (await images.GET(req(photo), photoContext)).status,
+        404,
+        "Retirer une photo secondaire retire son accès public",
+      );
+      const oldClient = await item.PATCH(
+        req("/x", "PATCH", { imageUrl: first }, alice),
+        context(gallery.id),
+      );
+      assert.deepEqual((await oldClient.json()).item.imageUrls, [first]);
+      await item.PATCH(
+        req("/x", "PATCH", { imageUrls: [first, photo] }, alice),
+        context(gallery.id),
+      );
+      await item.PATCH(
+        req("/x", "PATCH", { isArchived: true }, alice),
+        context(gallery.id),
+      );
+      assert.equal(
+        (await images.GET(req(photo), photoContext)).status,
+        404,
+        "Archiver le cadeau masque ses photos secondaires",
+      );
+      await item.DELETE(
+        req("/x", "DELETE", undefined, alice),
+        context(gallery.id),
+      );
+      await list.PATCH(
+        req("/x", "PATCH", { isPublic: false }, alice),
+        context(al.id),
+      );
+    },
+  );
   await list.PATCH(
     req("/x", "PATCH", { isPublic: true }, alice),
     context(al.id),

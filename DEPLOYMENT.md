@@ -47,3 +47,9 @@ Un lien HTTPS de remboursement est facultatif (par exemple PayPal.Me, ou un lien
 Une participation peut être modifiée ou annulée uniquement depuis le navigateur qui l’a déclarée (cookie privé conservé un an). Effacer ses cookies fait perdre cette possibilité. Le plafond du cadeau est vérifié côté serveur, même lors de demandes simultanées. Avec des participations, la devise et le type ne sont plus modifiables ; le coût ne peut pas être réduit sous le total déclaré.
 
 La mise à jour ajoute automatiquement les colonnes et la table nécessaires au démarrage et conserve les listes, comptes, cadeaux, photos et réservations existants. Sauvegarder le volume complet avant le redémarrage, comme pour toute mise à jour.
+
+## Galerie de photos par cadeau
+
+Un cadeau peut contenir jusqu’à 10 photos, en mélangeant liens d’images et fichiers importés. Le formulaire accepte plusieurs liens (un par ligne) et une sélection de plusieurs fichiers, limités à 5 Mo chacun. **Mettre en premier** choisit la photo principale ; **Retirer** enlève la photo du cadeau après enregistrement. Les fichiers importés sont conservés dans le volume de données.
+
+Les proches sélectionnent une miniature pour changer de photo et cliquent sur la grande photo pour l’agrandir. La galerie est aussi disponible pour les cadeaux en participation libre. Les anciennes photos uniques deviennent automatiquement la photo principale, sans réimport ni suppression. Les photos secondaires importées suivent les mêmes règles d’accès que le cadeau (liste privée, accès familial et archivage).

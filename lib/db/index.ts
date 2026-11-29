@@ -56,6 +56,7 @@ export function getDb() {
   }[];
   for (const [name, definition] of Object.entries({
     gift_mode: "TEXT NOT NULL DEFAULT 'gift'",
+    image_urls: "TEXT NOT NULL DEFAULT '[]'",
     payment_url: "TEXT",
     payment_date: "TEXT",
   })) {

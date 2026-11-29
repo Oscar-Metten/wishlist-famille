@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useId } from "react";
-import ImageUpload from "@/components/image-upload";
+import ItemImagesEditor from "./ItemImagesEditor";
+import { itemImageUrls } from "@/lib/item-images";
 import PurchaseUrlFields from "./PurchaseUrlFields";
 import { type Item, scrapingApi } from "@/lib/api";
 
@@ -22,16 +23,19 @@ export default function ItemForm({
 }: ItemFormProps) {
   const fieldId = useId();
   const [formData, setFormData] = useState<Partial<Item>>(
-    item || {
-      name: "",
-      description: "",
-      price: null,
-      currency: "EUR",
-      quantity: 1,
-      giftMode: "gift",
-      imageUrl: "",
-      purchaseUrls: [],
-    },
+    item
+      ? { ...item, imageUrls: itemImageUrls(item) }
+      : {
+          name: "",
+          description: "",
+          price: null,
+          currency: "EUR",
+          quantity: 1,
+          giftMode: "gift",
+          imageUrl: "",
+          imageUrls: [],
+          purchaseUrls: [],
+        },
   );
   const [importUrl, setImportUrl] = useState("");
   const [importing, setImporting] = useState(false);
@@ -52,6 +56,11 @@ export default function ItemForm({
             ? prev.currency
             : data.currency || prev.currency || "EUR",
         imageUrl: prev.imageUrl || data.imageUrl || "",
+        imageUrls: itemImageUrls(prev).length
+          ? itemImageUrls(prev)
+          : data.imageUrl
+            ? [data.imageUrl]
+            : [],
         purchaseUrls: (prev.purchaseUrls || []).some(
           (link) => link.url === url.href,
         )
@@ -327,14 +336,16 @@ export default function ItemForm({
           />
         </div>
         <div className="md:col-span-2">
-          <ImageUpload
-            currentImageUrl={formData.imageUrl || ""}
-            onImageChange={(url) =>
-              setFormData((prev) => ({ ...prev, imageUrl: url }))
+          <ItemImagesEditor
+            value={itemImageUrls(formData)}
+            onChange={(imageUrls) =>
+              setFormData((prev) => ({
+                ...prev,
+                imageUrls,
+                imageUrl: imageUrls[0] || "",
+              }))
             }
             onUploadStateChange={setIsImageUploading}
-            type="item"
-            label="Photo du cadeau"
           />
         </div>
         <div className="md:col-span-2">

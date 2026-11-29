@@ -1,3 +1,4 @@
+import { itemImageUrls } from "@/lib/item-images";
 import { formatPrice } from "@/lib/format";
 import { type Item } from "@/lib/api";
 
@@ -85,6 +86,11 @@ export default function ItemCard({
             <h5 className="text-base font-semibold text-gray-900 dark:text-white">
               {item.name}
             </h5>
+            {itemImageUrls(item).length > 1 && (
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                {itemImageUrls(item).length} photos
+              </p>
+            )}
             {item.description && (
               <p className="text-base text-gray-600 dark:text-gray-400 mt-1">
                 {item.description}

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { db, wishlistItems, contributions } from "@/lib/db";
 import { eq } from "drizzle-orm";
+import { itemImageUrls } from "@/lib/item-images";
 import {
   endpoint,
   requireUser,
@@ -25,7 +26,14 @@ export async function PATCH(r: NextRequest, c: Context) {
     const updated = db.transaction(
       (tx) => {
         const item = ownItem(user, id);
-        const data = itemData({ ...item, ...body });
+        const data = itemData({
+          ...item,
+          imageUrls: itemImageUrls(item),
+          ...body,
+          ...(body.imageUrls === undefined && body.imageUrl !== undefined
+            ? { imageUrls: undefined }
+            : {}),
+        });
         const rows = tx
           .select()
           .from(contributions)

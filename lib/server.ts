@@ -15,6 +15,7 @@ import {
   type TokenPayload,
 } from "./auth/utils";
 import { createHash } from "node:crypto";
+import { itemImageUrls, MAX_ITEM_PHOTOS } from "./item-images";
 export class HttpError extends Error {
   constructor(
     public status: number,
@@ -101,6 +102,8 @@ export function safeItem(
   const { claimedByToken, ...safe } = item;
   return {
     ...safe,
+    imageUrls: itemImageUrls(item),
+    imageUrl: itemImageUrls(item)[0] || null,
     ...(item.giftMode === "contribution"
       ? contributionSummary(item.id, request)
       : {}),
@@ -233,12 +236,35 @@ export function itemData(body: Record<string, unknown>) {
     } catch {}
     return fail(400, "Un lien de boutique est invalide.");
   });
+  let imageUrls: string[];
+  if (body.imageUrls === undefined) {
+    const primary = validImage(body.imageUrl);
+    imageUrls = primary ? [primary] : [];
+  } else {
+    if (
+      !Array.isArray(body.imageUrls) ||
+      body.imageUrls.length > MAX_ITEM_PHOTOS
+    )
+      return fail(
+        400,
+        `Choisissez au maximum ${MAX_ITEM_PHOTOS} photos par cadeau.`,
+      );
+    const validated = body.imageUrls
+      .map((value: unknown) => {
+        if (typeof value !== "string")
+          return fail(400, "Adresse d’image invalide.");
+        return validImage(value);
+      })
+      .filter((value): value is string => !!value);
+    imageUrls = [...new Set(validated)];
+  }
   return {
     name,
     description: text(body.description) || null,
     price,
     currency,
-    imageUrl: validImage(body.imageUrl),
+    imageUrl: imageUrls[0] || null,
+    imageUrls,
     purchaseUrls,
     quantity: 1,
     giftMode,
