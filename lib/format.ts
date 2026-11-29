@@ -12,3 +12,8 @@ export function formatPrice(price: number | null, currency = "EUR") {
     }).format(price);
   }
 }
+
+export function formatUsername(username: string) {
+  const lowercase = username.toLocaleLowerCase("fr-FR");
+  return lowercase.charAt(0).toLocaleUpperCase("fr-FR") + lowercase.slice(1);
+}
