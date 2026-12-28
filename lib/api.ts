@@ -128,15 +128,16 @@ export const wishlistsApi = {
     return data.wishlists;
   },
 
-  async getAllPublic() {
+  async getHomepage() {
     const response = await fetch(`${API_BASE_URL}/public/wishlists`, {
       credentials: "include",
     });
     const data = await handleResponse<{
       success: boolean;
+      birthdayMode: boolean;
       wishlists: Wishlist[];
     }>(response);
-    return data.wishlists;
+    return data;
   },
 
   async getOne(id: string) {
@@ -365,7 +366,9 @@ export const settingsApi = {
     return result.settings;
   },
 
-  async updateSettings(settings: Partial<Settings>) {
+  async updateSettings(
+    settings: Partial<Settings> & { birthdayUserIds?: string[] },
+  ) {
     const response = await fetch(`${API_BASE_URL}/settings`, {
       method: "PUT",
       headers: {

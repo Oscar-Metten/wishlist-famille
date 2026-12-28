@@ -137,13 +137,17 @@ export default function ContributionPanel({
               href={item.paymentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="inline-flex items-center min-h-11 underline"
             >
               Ouvrir le lien de remboursement
             </a>
           )}
           {item.paymentDate && (
-            <button type="button" onClick={reminder} className="underline">
+            <button
+              type="button"
+              onClick={reminder}
+              className="inline-flex items-center min-h-11 underline"
+            >
               Ajouter un rappel au calendrier
             </button>
           )}
@@ -172,7 +176,7 @@ export default function ContributionPanel({
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="block w-full sm:w-56 border rounded-lg p-2 dark:bg-gray-900"
+                className="block min-h-11 w-full sm:w-56 border rounded-lg p-2 dark:bg-gray-900"
               />
               <p className="text-sm">
                 Seul le total est visible des autres. Conservez ce navigateur
@@ -181,7 +185,7 @@ export default function ContributionPanel({
               <div className="flex flex-wrap gap-3">
                 <button
                   disabled={busy}
-                  className="bg-indigo-600 text-white rounded-lg px-4 py-2 disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-11 bg-indigo-600 text-white rounded-lg px-4 py-2 disabled:opacity-50"
                 >
                   {busy ? "Enregistrement…" : "Enregistrer ma participation"}
                 </button>
@@ -189,7 +193,7 @@ export default function ContributionPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => setEditing(false)}
-                  className="underline"
+                  className="inline-flex items-center min-h-11 underline"
                 >
                   Fermer
                 </button>
@@ -205,7 +209,7 @@ export default function ContributionPanel({
                     setMessage("");
                     setEditing(true);
                   }}
-                  className="bg-indigo-600 text-white rounded-lg px-4 py-2 disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-11 bg-indigo-600 text-white rounded-lg px-4 py-2 disabled:opacity-50"
                 >
                   {mine ? "Modifier ma participation" : "Participer"}
                 </button>
@@ -214,7 +218,7 @@ export default function ContributionPanel({
                 <button
                   disabled={busy}
                   onClick={cancel}
-                  className="underline disabled:opacity-50"
+                  className="inline-flex items-center min-h-11 underline disabled:opacity-50"
                 >
                   Annuler ma participation
                 </button>

@@ -14,10 +14,10 @@ export default function Footer() {
         <div className="flex items-center gap-3 text-gray-500 dark:text-gray-400">
           <p>Des idées pour toute la famille</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3">
           <Link
             href={isAuthenticated ? "/admin" : "/admin/login"}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            className="inline-flex items-center min-h-11 text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
           >
             Mon espace
           </Link>
@@ -28,7 +28,7 @@ export default function Footer() {
                 href="https://github.com/Reggio-Digital/wishlist"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="inline-flex items-center min-h-11 text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"
                 title="Projet d’origine sur GitHub"
               >
                 <svg
@@ -48,7 +48,7 @@ export default function Footer() {
           <span className="text-gray-400">•</span>
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors text-gray-700 dark:text-gray-300 font-medium"
+            className="flex items-center gap-2 px-2 sm:px-4 min-h-11 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors text-gray-700 dark:text-gray-300 font-medium"
             aria-label="Changer le thème"
           >
             {theme === "light" ? (

@@ -1,20 +1,29 @@
 import { NextRequest } from "next/server";
 import { db, users, wishlists } from "@/lib/db";
-import { eq } from "drizzle-orm";
+import { birthdayUserIds } from "@/lib/birthday";
+import { and, count, eq } from "drizzle-orm";
 import { endpoint, requireAdmin, fail, text } from "@/lib/server";
 import { hashPassword } from "@/lib/auth/password";
 export async function GET(r: NextRequest) {
   return endpoint(() => {
     requireAdmin(r);
     return {
+      birthdayUserIds: birthdayUserIds(),
       users: db
         .select({
           id: users.id,
           username: users.username,
           displayName: users.displayName,
           role: users.role,
+          sharedCount: count(wishlists.id),
         })
         .from(users)
+        .leftJoin(
+          wishlists,
+          and(eq(wishlists.ownerId, users.id), eq(wishlists.isPublic, true)),
+        )
+        .groupBy(users.id)
+        .orderBy(users.displayName)
         .all(),
     };
   });

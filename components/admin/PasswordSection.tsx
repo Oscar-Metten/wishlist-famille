@@ -8,7 +8,7 @@ export default function PasswordSection() {
     [busy, setBusy] = useState(false);
   const { logout } = useAuth();
   return (
-    <details className="bg-white dark:bg-gray-800 rounded-xl border p-5 mb-6">
+    <details className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 mb-6">
       <summary className="cursor-pointer font-semibold">
         Changer mon mot de passe
       </summary>
@@ -41,7 +41,7 @@ export default function PasswordSection() {
             autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrent(e.target.value)}
-            className="border rounded p-2 dark:bg-gray-900"
+            className="border rounded p-2 min-w-0 dark:bg-gray-900"
           />
         </label>
         <label className="grid gap-1">
@@ -54,7 +54,7 @@ export default function PasswordSection() {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border rounded p-2 dark:bg-gray-900"
+            className="border rounded p-2 min-w-0 dark:bg-gray-900"
           />
         </label>
         <button disabled={busy} className="border rounded p-2 self-end">

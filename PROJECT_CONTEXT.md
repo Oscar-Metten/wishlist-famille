@@ -28,6 +28,14 @@ Sur `8c15382`, le lockfile installe notamment Next.js 16.4.6, React 19.3.1, Driz
 - Vérification complémentaire sur données fictives avec le schéma de `ee884cc` et deux démarrages successifs. Le propriétaire, le prix en USD, la photo unique et la réservation ont été contrôlés ainsi que l’intégrité SQLite et les clés étrangères.
 - Hors workflow CI, `pnpm lint` signale 46 erreurs et 25 avertissements préexistants, principalement liés aux types `any`, aux règles React et à la navigation.
 
+## Mode anniversaire et utilisation sur mobile
+
+- Le réglage facultatif `settings.birthdayUserIds` contient un tableau JSON d’identifiants. Une clé absente ou un tableau vide désactive le mode. Aucune migration, date de naissance ou tâche planifiée. Chaque instance conserve sa propre sélection.
+- `GET /api/users` permet à l’admin de lire la sélection et le nombre de listes partagées par compte. `PUT /api/settings` valide les comptes et déduplique la sélection. Les réglages publics ne contiennent pas ces identifiants.
+- Après vérification du verrou familial, `GET /api/public/wishlists` applique le filtre aux seules listes partagées et renvoie le booléen `birthdayMode`. L’accueil déduit les prénoms des listes visibles. Le filtre laisse les liens directs et les droits des propriétaires inchangés.
+- Les réglages sont repliables. Sur mobile, les commandes des listes et cadeaux passent sous leur contenu. Le bouton de partage vise l’accueil depuis l’administration et la liste courante depuis sa page publique.
+- Les tests ajoutés dans `tests/famille.test.ts` couvrent les droits, la sélection multiple, le verrou familial, les listes privées, les liens directs et la désactivation. Pour les évolutions suivantes, vérifier aussi ces parcours en petit écran avec des données fictives.
+
 ## Prochaine évolution
 
 1. Vérifier `git status`, la branche, les remotes et le travail local avant toute synchronisation. Lire `AGENTS.md` et les guides Next.js installés pertinents. Attendre la demande fonctionnelle et ouvrir une branche dédiée.

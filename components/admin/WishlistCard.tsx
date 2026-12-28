@@ -181,16 +181,16 @@ export default function WishlistCard({
             {editError}
           </div>
         )}
-        <div className="flex items-stretch -m-5">
+        <div className="grid grid-cols-2 sm:flex items-stretch -m-5">
           {/* Arrow buttons on the left */}
-          <div className="flex flex-col w-12 border-r border-gray-200 dark:border-gray-700">
+          <div className="flex min-h-11 sm:flex-col sm:w-12 border-r border-gray-200 dark:border-gray-700">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onMoveUp(wishlist.id);
               }}
               disabled={isFirst}
-              className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
               title="Monter"
             >
               <svg
@@ -213,7 +213,7 @@ export default function WishlistCard({
                 onMoveDown(wishlist.id);
               }}
               disabled={isLast}
-              className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+              className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
               title="Descendre"
             >
               <svg
@@ -231,7 +231,7 @@ export default function WishlistCard({
               </svg>
             </button>
           </div>
-          <div className="flex-1 p-5">
+          <div className="max-sm:order-first col-span-2 min-w-0 wrap-anywhere flex-1 p-4 sm:p-5">
             {editingId === wishlist.id ? (
               // Inline Edit Mode
               <div className="space-y-3">
@@ -249,12 +249,12 @@ export default function WishlistCard({
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                       Nom de la liste *
                     </label>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <input
                         type="text"
                         value={editForm.name}
                         onChange={(e) => handleEditNameChange(e.target.value)}
-                        className="text-lg font-bold px-2 py-1 border-2 border-indigo-500 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white flex-1"
+                        className="min-w-0 text-lg font-bold px-2 py-1 border-2 border-indigo-500 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white flex-1"
                         placeholder="Nom de la liste"
                       />
                       <label className="flex items-center gap-2 text-base">
@@ -322,7 +322,7 @@ export default function WishlistCard({
                     />
                   </div>
                   <p className="text-base text-gray-500 dark:text-gray-500">
-                    {itemCount} cadeaux
+                    {itemCount} {itemCount === 1 ? "cadeau" : "cadeaux"}
                   </p>
                 </div>
               </div>
@@ -336,8 +336,8 @@ export default function WishlistCard({
                     className="w-20 h-20 object-cover rounded border border-gray-200 dark:border-gray-600"
                   />
                 )}
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                       {wishlist.name}
                     </h3>
@@ -360,18 +360,18 @@ export default function WishlistCard({
                     </p>
                   )}
                   <p className="text-base text-gray-500 dark:text-gray-500">
-                    {itemCount} cadeaux
+                    {itemCount} {itemCount === 1 ? "cadeau" : "cadeaux"}
                   </p>
                 </div>
               </div>
             )}
           </div>
-          <div className="flex flex-col w-24 border-l border-gray-200 dark:border-gray-700">
+          <div className="flex min-h-11 sm:flex-col sm:w-24 sm:border-l border-gray-200 dark:border-gray-700">
             {editingId === wishlist.id ? (
               <>
                 <button
                   onClick={cancelEditing}
-                  className="flex-1 flex items-center justify-center text-base font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700"
+                  className="min-h-11 flex-1 flex items-center justify-center text-base font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700"
                   title="Annuler"
                 >
                   <svg
@@ -394,7 +394,7 @@ export default function WishlistCard({
                     handleUpdateWishlist(e as any);
                   }}
                   disabled={isWishlistImageUploading}
-                  className="flex-1 flex items-center justify-center text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-11 flex-1 flex items-center justify-center text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   title={
                     isWishlistImageUploading
                       ? "Envoi de l’image…"
@@ -423,7 +423,7 @@ export default function WishlistCard({
                     e.stopPropagation();
                     startEditing();
                   }}
-                  className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer"
+                  className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer"
                   title="Modifier la liste"
                 >
                   <svg
@@ -445,7 +445,7 @@ export default function WishlistCard({
                     e.stopPropagation();
                     onDelete(wishlist.id);
                   }}
-                  className="flex-1 flex items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
+                  className="min-h-11 flex-1 flex items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
                   title="Supprimer la liste"
                 >
                   <svg
@@ -512,8 +512,8 @@ export default function WishlistCard({
 
       {/* Items Section */}
       {expandedWishlistId === wishlist.id && (
-        <div className="p-5 bg-gray-50 dark:bg-gray-900/50">
-          <div className="flex justify-between items-center mb-4">
+        <div className="p-3 sm:p-5 bg-gray-50 dark:bg-gray-900/50">
+          <div className="flex flex-wrap gap-2 justify-between items-center mb-4">
             <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
               Cadeaux ({wishlistItems.length})
             </h4>
@@ -522,7 +522,7 @@ export default function WishlistCard({
                 setShowAddItemForm(true);
                 setNewItemError("");
               }}
-              className="px-4 py-2 text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors cursor-pointer"
+              className="min-h-11 px-4 py-2 text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors cursor-pointer"
             >
               + Ajouter un cadeau
             </button>

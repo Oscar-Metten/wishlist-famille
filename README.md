@@ -13,6 +13,14 @@ Version familiale française de [Reggio-Digital/wishlist](https://github.com/Reg
 - Réservations masquées au propriétaire connecté. Un propriétaire peut toujours découvrir les réservations en visitant anonymement sa propre liste : ce n’est pas une protection contre une recherche volontaire.
 - Option de mot de passe familial pour l’accès des visiteurs, contrôlée côté serveur.
 
+## Mode anniversaire
+
+Dans **Mon espace → Mode anniversaire → Configurer**, l’administrateur coche une ou plusieurs personnes, vérifie le nombre de listes à afficher puis choisit **Activer le mode anniversaire**. L’accueil souhaite un joyeux anniversaire aux personnes qui ont une liste partagée et affiche uniquement leurs listes partagées. Si aucune liste de la sélection n’est partagée, l’administration prévient que l’accueil sera vide.
+
+Le bouton **Partager** de l’administration envoie le lien de l’accueil. Sur une liste, il envoie son lien direct. Les liens directs des autres listes partagées continuent à fonctionner avec les mêmes conditions d’accès. Les listes privées restent privées.
+
+La sélection reste active jusqu’à sa modification manuelle. Pour retrouver toutes les listes partagées, choisir **Modifier → Désactiver le mode anniversaire**. Aucune date de naissance n’est nécessaire.
+
 ## Installation avec Docker Compose
 
 1. Copier `.env.example` vers `.env`.
