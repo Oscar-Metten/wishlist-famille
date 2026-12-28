@@ -523,6 +523,108 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
     },
   );
   await t.test(
+    "anniversaire : sélection réservée à l’admin, validée et non publique",
+    async () => {
+      const select = (birthdayUserIds: unknown, cookie = admin) =>
+        settings.PUT(req("/api/settings", "PUT", { birthdayUserIds }, cookie));
+      const read = async () =>
+        (await accounts.GET(req("/api/users", "GET", undefined, admin))).json();
+      assert.deepEqual((await read()).birthdayUserIds, []);
+      assert.equal((await select([a.id], "")).status, 401);
+      assert.equal((await select([a.id], alice)).status, 403);
+      assert.equal((await select([a.id, a.id])).status, 200);
+      for (const invalid of [
+        null,
+        a.id,
+        [a.id, "absent"],
+        [123],
+        [null],
+        [{}],
+      ]) {
+        assert.equal((await select(invalid)).status, 400);
+      }
+      const adminView = await read();
+      assert.deepEqual(adminView.birthdayUserIds, [a.id]);
+      assert.equal(
+        adminView.users.find((u: { id: string }) => u.id === a.id).sharedCount,
+        1,
+      );
+      assert.equal(
+        adminView.users.find((u: { id: string }) => u.id === b.id).sharedCount,
+        0,
+      );
+      for (const route of [settings, publicLists]) {
+        const response = await route.GET(req("/x"));
+        const body = await response.text();
+        assert.ok(!body.includes(a.id));
+        assert.ok(!body.includes("birthdayUserIds"));
+      }
+      assert.equal((await select([])).status, 200);
+    },
+  );
+  await t.test(
+    "anniversaire : une ou plusieurs personnes, listes privées et retour à l’accueil normal",
+    async () => {
+      const select = async (birthdayUserIds: string[]) => {
+        const response = await settings.PUT(
+          req("/api/settings", "PUT", { birthdayUserIds }, admin),
+        );
+        assert.equal(response.status, 200);
+      };
+      const home = async (ids: string[], enabled: boolean) => {
+        const result = await (await publicLists.GET(req("/x"))).json();
+        assert.equal(result.birthdayMode, enabled);
+        assert.deepEqual(
+          result.wishlists.map((l: { id: string }) => l.id).sort(),
+          ids.sort(),
+        );
+      };
+      const create = async (slug: string, cookie: string) => {
+        const result = await lists.POST(
+          req("/x", "POST", { name: slug, slug, isPublic: true }, cookie),
+        );
+        assert.equal(result.status, 200);
+        return (await result.json()).wishlist.id as string;
+      };
+      await home([al.id], false);
+      await select([b.id]);
+      await home([], true);
+      assert.equal(
+        (
+          await publicList.GET(req("/x"), {
+            params: Promise.resolve({ slug: al.slug }),
+          })
+        ).status,
+        200,
+      );
+      assert.equal(
+        (
+          await publicList.GET(req("/x"), {
+            params: Promise.resolve({ slug: bl.slug }),
+          })
+        ).status,
+        404,
+      );
+      const second = await create("deuxieme", alice);
+      const other = await create("autre", bob);
+      await home([other], true);
+      await select([a.id]);
+      await home([al.id, second], true);
+      await select([a.id, b.id]);
+      await home([al.id, second, other], true);
+      await list.PATCH(
+        req("/x", "PATCH", { isPublic: false }, alice),
+        context(second),
+      );
+      await home([al.id, other], true);
+      await select([a.id]);
+      await select([]);
+      await home([al.id, other], false);
+      await list.DELETE(req("/x", "DELETE", undefined, alice), context(second));
+      await list.DELETE(req("/x", "DELETE", undefined, bob), context(other));
+    },
+  );
+  await t.test(
     "participation : plafond, montant exact, preuve privée et remboursement à Noël",
     async () => {
       const create = (body: unknown) =>
@@ -759,6 +861,10 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
         ).status,
         403,
       );
+      await settings.PUT(
+        req("/api/settings", "PUT", { birthdayUserIds: [a.id] }, admin),
+      );
+      assert.equal((await publicLists.GET(req("/x"))).status, 403);
       const unlock = await lock.POST(
         req("/api/lock", "POST", { password: "Family-password-123" }),
       );

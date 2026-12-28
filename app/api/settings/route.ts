@@ -1,3 +1,4 @@
+import { validateBirthdaySelection } from "@/lib/birthday";
 import { NextRequest } from "next/server";
 import { db, settings } from "@/lib/db";
 import { eq } from "drizzle-orm";
@@ -35,6 +36,10 @@ export async function PUT(r: NextRequest) {
     requireAdmin(r);
     const body = await r.json();
     const changes: Record<string, string> = {};
+    if (body.birthdayUserIds !== undefined)
+      changes.birthdayUserIds = JSON.stringify(
+        validateBirthdaySelection(body.birthdayUserIds),
+      );
     if (body.siteTitle !== undefined)
       changes.siteTitle = text(body.siteTitle, 100);
     if (body.homepageSubtext !== undefined)

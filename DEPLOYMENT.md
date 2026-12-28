@@ -1,5 +1,7 @@
 # Déploiement dans le homelab
 
+Les commandes ci-dessous concernent le fichier Compose fourni avec le dépôt. Il monte `./data` dans `/app/data` pour le service `app`. Une installation existante peut utiliser une autre configuration Compose et des volumes Docker nommés. Avant toute intervention, identifier le LXC actif, le projet Compose, le service, l’image et le montage réel de `/app/data`. Un ancien LXC peut encore contenir un volume du même nom. Ne pas démarrer une ancienne instance pour faire cette vérification.
+
 ## Avant le premier démarrage
 
 - Conserver le code et la configuration dans un dossier dédié.
@@ -22,13 +24,14 @@ Aucun courriel n’est envoyé automatiquement. Les identifiants sont transmis p
 
 ## Mise à jour et restauration
 
-1. Arrêter l’application et sauvegarder le dossier `data/` avec `.env` séparément.
-2. Mettre à jour le code et relancer `docker compose up -d --build`.
-3. Vérifier la connexion et une liste publique.
+1. Présenter le périmètre, la migration prévue et le plan de restauration. Attendre la validation avant tout arrêt ou déploiement. Relever la référence immuable de l’image en cours et la conserver.
+2. Suspendre les écritures en arrêtant uniquement le service concerné. Sauvegarder tout le contenu du montage `/app/data`, y compris les fichiers SQLite annexes, les photos et la clé de session. Conserver séparément la configuration Compose effective, ses variables et ses secrets dans un emplacement protégé hors Git.
+3. Vérifier la sauvegarde par une restauration isolée. Tester la migration sur la copie, contrôler les données conservées et vérifier que `PRAGMA integrity_check` renvoie `ok` et que `PRAGMA foreign_key_check` ne renvoie aucune ligne. En cas d’échec, conserver le volume original intact et reprendre avec l’ancienne version.
+4. Mettre à jour uniquement le service validé avec sa configuration et son volume d’origine. Avant de rouvrir les écritures, contrôler les journaux, `/api/health`, la connexion, la visibilité des listes, les photos, le masquage des réservations et les totaux de participation.
 
 Le schéma est créé ou complété automatiquement. Lors de la première migration d’une installation d’origine sans comptes, les listes existantes sont affectées au premier administrateur. Leurs prix et devises ne sont pas convertis : un prix USD existant reste en USD. Le nouveau choix par défaut est EUR.
 
-Pour restaurer : arrêter le conteneur, remettre la sauvegarde complète et le code correspondant, puis démarrer. Ne pas restaurer uniquement le fichier principal SQLite pendant qu’il est ouvert.
+En cas de retour arrière, arrêter le service, conserver à part le volume après migration et restaurer la sauvegarde complète dans un volume ou dossier vide. Reprendre l’image précédente avec la configuration sauvegardée et ce montage restauré. Refaire les contrôles avant réouverture. Toute écriture reçue depuis la sauvegarde doit être réconciliée avant la reprise. Ne jamais remplacer uniquement le fichier principal SQLite pendant qu’il est ouvert.
 
 ## Réservations
 

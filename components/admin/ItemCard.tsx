@@ -23,16 +23,16 @@ export default function ItemCard({
 }: ItemCardProps) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 overflow-hidden">
-      <div className="flex items-stretch">
+      <div className="grid grid-cols-2 sm:flex items-stretch">
         {/* Arrow buttons on the left */}
-        <div className="flex flex-col w-12 border-r border-gray-200 dark:border-gray-700">
+        <div className="flex min-h-11 sm:flex-col sm:w-12 border-r border-gray-200 dark:border-gray-700">
           <button
             onClick={(e) => {
               e.stopPropagation();
               onMoveUp();
             }}
             disabled={isFirst}
-            className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+            className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             title="Monter"
           >
             <svg
@@ -55,7 +55,7 @@ export default function ItemCard({
               onMoveDown();
             }}
             disabled={isLast}
-            className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+            className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             title="Descendre"
           >
             <svg
@@ -73,7 +73,7 @@ export default function ItemCard({
             </svg>
           </button>
         </div>
-        <div className="flex-1 p-4 flex gap-3">
+        <div className="max-sm:order-first col-span-2 min-w-0 wrap-anywhere flex-1 p-3 sm:p-4 flex gap-3">
           {/* Photo on Left */}
           {item.imageUrl && (
             <img
@@ -82,7 +82,7 @@ export default function ItemCard({
               className="w-16 h-16 object-cover rounded border border-gray-200 dark:border-gray-600 flex-shrink-0"
             />
           )}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h5 className="text-base font-semibold text-gray-900 dark:text-white">
               {item.name}
             </h5>
@@ -125,10 +125,10 @@ export default function ItemCard({
             )}
           </div>
         </div>
-        <div className="flex flex-col w-16 border-l border-gray-200 dark:border-gray-700">
+        <div className="flex min-h-11 sm:flex-col sm:w-16 sm:border-l border-gray-200 dark:border-gray-700">
           <button
             onClick={onEdit}
-            className="flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer"
+            className="min-h-11 flex-1 flex items-center justify-center text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-b border-gray-200 dark:border-gray-700 cursor-pointer"
             title="Modifier le cadeau"
           >
             <svg
@@ -147,7 +147,7 @@ export default function ItemCard({
           </button>
           <button
             onClick={onDelete}
-            className="flex-1 flex items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
+            className="min-h-11 flex-1 flex items-center justify-center text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
             title="Supprimer le cadeau"
           >
             <svg

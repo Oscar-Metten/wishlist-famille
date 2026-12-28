@@ -42,13 +42,13 @@ export default function SettingsSection({
   };
 
   return (
-    <div className="mb-8">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div className="p-5 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Personnaliser le site
-            </h2>
+    <details className="mb-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 wrap-anywhere">
+      <summary className="cursor-pointer font-semibold">
+        Personnaliser le site
+      </summary>
+      <div className="mt-4">
+        <div className="pb-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             {!editingSettings && (
               <button
                 onClick={startEditingSettings}
@@ -59,7 +59,7 @@ export default function SettingsSection({
             )}
           </div>
         </div>
-        <div className="p-5">
+        <div className="pt-3">
           {settingsError && (
             <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-400 rounded-lg text-base">
               {settingsError}
@@ -156,7 +156,7 @@ export default function SettingsSection({
                   </div>
                 )}
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={cancelEditingSettings}
@@ -210,6 +210,6 @@ export default function SettingsSection({
           )}
         </div>
       </div>
-    </div>
+    </details>
   );
 }

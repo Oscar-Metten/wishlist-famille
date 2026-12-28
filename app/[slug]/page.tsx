@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import ShareButton from "@/components/share-button";
 import { useParams } from "next/navigation";
 import DOMPurify from "dompurify";
 import {
@@ -96,10 +98,16 @@ export default function PublicWishlistPage() {
           }
           imageUrl={list?.imageUrl || undefined}
         />
-        <main className="max-w-5xl mx-auto p-4 sm:p-8">
-          <a href="/" className="text-indigo-600 dark:text-indigo-300">
-            ← Toutes les listes de la famille
-          </a>
+        <main className="max-w-5xl mx-auto px-3 py-3 sm:p-8 wrap-anywhere">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center min-h-11 text-indigo-700 dark:text-indigo-300"
+            >
+              ← Accueil
+            </Link>
+            {list && !error && <ShareButton title={list.name} />}
+          </div>
           {loading ? (
             <p className="py-10">Chargement…</p>
           ) : error ? (
@@ -112,9 +120,9 @@ export default function PublicWishlistPage() {
                 <p className="my-5 rounded-lg bg-indigo-50 dark:bg-indigo-950 p-4">
                   C’est votre liste : les réservations sont masquées pour
                   préserver la surprise.{" "}
-                  <a className="underline" href="/admin">
+                  <Link className="underline" href="/admin">
                     Gérer mes cadeaux
-                  </a>
+                  </Link>
                 </p>
               )}
               {list?.preferences && (
@@ -131,9 +139,10 @@ export default function PublicWishlistPage() {
                 </section>
               )}
               {!list?.isOwner && (
-                <label className="flex gap-2 items-center my-5">
+                <label className="flex gap-3 items-center my-2 min-h-11 cursor-pointer">
                   <input
                     type="checkbox"
+                    className="size-5 shrink-0 accent-indigo-600"
                     checked={showReserved}
                     onChange={(e) => setShow(e.target.checked)}
                   />
@@ -142,11 +151,11 @@ export default function PublicWishlistPage() {
               )}
               <p
                 role="status"
-                className="my-4 text-indigo-700 dark:text-indigo-300"
+                className="my-4 text-indigo-700 dark:text-indigo-300 empty:hidden"
               >
                 {message}
               </p>
-              <div className="space-y-6">
+              <div className="mt-3 space-y-4 sm:space-y-6">
                 {items
                   .filter((i) => showReserved || !i.claimedAt)
                   .map((item) => (
@@ -158,9 +167,9 @@ export default function PublicWishlistPage() {
                         images={itemImageUrls(item)}
                         name={item.name}
                       />
-                      <div className="p-6 flex-1 min-w-0">
+                      <div className="p-4 sm:p-6 flex-1 min-w-0">
                         <h2 className="text-xl font-bold">{item.name}</h2>
-                        <p className="mt-3 whitespace-pre-line text-gray-600 dark:text-gray-300">
+                        <p className="empty:hidden mt-2 whitespace-pre-line text-gray-600 dark:text-gray-300">
                           {item.description}
                         </p>
                         {item.price !== null && (
@@ -171,14 +180,14 @@ export default function PublicWishlistPage() {
                             {formatPrice(item.price, item.currency)}
                           </p>
                         )}
-                        <div className="flex flex-wrap gap-2 mt-4">
+                        <div className="flex flex-wrap gap-2 mt-4 empty:hidden">
                           {item.purchaseUrls?.map((link, i) => (
                             <a
                               key={i}
                               href={link.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded-lg border border-indigo-300 text-indigo-700 dark:text-indigo-300 px-4 py-2"
+                              className="max-w-full inline-flex items-center min-h-11 rounded-lg border border-indigo-300 text-indigo-700 dark:text-indigo-300 px-4 py-2"
                             >
                               {link.label} ↗
                             </a>
@@ -203,7 +212,7 @@ export default function PublicWishlistPage() {
                                     <button
                                       disabled={busy}
                                       onClick={() => cancel(item.id)}
-                                      className="underline text-sm mt-2"
+                                      className="underline min-h-11 mt-2"
                                     >
                                       Annuler ma réservation
                                     </button>
@@ -220,7 +229,7 @@ export default function PublicWishlistPage() {
                                       maxLength={80}
                                       value={name}
                                       onChange={(e) => setName(e.target.value)}
-                                      className="block border rounded p-2 mt-1 dark:bg-gray-900"
+                                      className="block w-full min-h-11 border rounded p-2 mt-1 dark:bg-gray-900"
                                     />
                                   </label>
                                   <p className="text-sm text-gray-500">
@@ -230,14 +239,14 @@ export default function PublicWishlistPage() {
                                   </p>
                                   <button
                                     disabled={busy}
-                                    className="bg-indigo-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                                    className="w-full sm:w-auto min-h-11 bg-indigo-600 text-white rounded-lg px-4 py-2 disabled:opacity-50"
                                   >
                                     Confirmer la réservation
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setClaimId("")}
-                                    className="ml-3 underline"
+                                    className="w-full sm:w-auto min-h-11 sm:ml-3 underline"
                                   >
                                     Annuler
                                   </button>
@@ -246,7 +255,7 @@ export default function PublicWishlistPage() {
                                 <button
                                   disabled={busy}
                                   onClick={() => setClaimId(item.id)}
-                                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
+                                  className="w-full sm:w-auto min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
                                 >
                                   Je m’occupe de ce cadeau
                                 </button>
