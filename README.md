@@ -5,7 +5,8 @@ Version familiale française de [Reggio-Digital/wishlist](https://github.com/Reg
 - Une page d’accueil commune et une ou plusieurs listes par personne.
 - Comptes personnels : chacun gère uniquement ses propres listes et cadeaux.
 - Administration des comptes : création d’un membre avec sa première liste privée, réinitialisation des mots de passe. Chaque membre peut changer le sien.
-- Photos par lien, import de fichier ou collage ; conversion en WebP, taille maximale 5 Mo.
+- Galerie de 10 photos par cadeau, par lien, import multiple ou collage. Les fichiers sont limités à 5 Mo chacun et convertis en WebP.
+- Pour un cadeau déjà acheté, les proches peuvent déclarer une participation et consulter le reste à financer. Le lien de remboursement et le rappel calendrier ICS sont facultatifs. Le site ne traite aucun paiement.
 - Prix indicatif en euros par défaut, format français, plusieurs liens de boutiques par cadeau.
 - Import depuis un lien : titre, description, image, prix et devise quand la boutique les fournit. Vérification avant enregistrement ; les champs déjà saisis sont conservés.
 - Réservation sans compte. Seul le navigateur qui a réservé peut annuler grâce à un cookie privé ; aucune preuve de réservation n’est exposée par les API.
@@ -33,7 +34,7 @@ Voir [DEPLOYMENT.md](DEPLOYMENT.md). Le fichier Compose construit votre version 
 
 ## Développement
 
-Node.js 24 et pnpm 11.25.0.
+Utiliser Node.js 24 et pnpm 11.25.0 comme en intégration continue. Voir [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) pour reprendre le développement.
 
 ```sh
 corepack enable
@@ -57,4 +58,4 @@ Les tests couvrent les prix français, l’extraction produit, les adresses refu
 
 ## GitHub
 
-La branche de préparation est `feature/famille-fr`. Un fork GitHub peut recevoir cette branche ; conserver le dépôt d’origine comme remote `upstream`. Le workflow « Vérifications » exécute les tests et la construction. La publication d’une image sur GHCR est **manuelle** via le workflow dédié ; aucun identifiant Docker Hub n’est nécessaire.
+La branche de référence est `main` sur [Oscar-Metten/wishlist-famille](https://github.com/Oscar-Metten/wishlist-famille). Préparer chaque évolution sur une branche dédiée, puis attendre la validation avant de la pousser et d’ouvrir une pull request vers `main`. Le workflow « Vérifications » exécute les tests, le contrôle TypeScript et la construction. La publication d’une image sur GHCR est **manuelle** via le workflow dédié.
