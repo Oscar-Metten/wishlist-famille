@@ -54,6 +54,16 @@ export function getDb() {
   const itemColumns = sqlite.pragma("table_info(wishlist_items)") as {
     name: string;
   }[];
+  if (!itemColumns.some((c) => c.name === "claim_event_date")) {
+    sqlite.transaction(() => {
+      sqlite.exec(
+        "ALTER TABLE wishlist_items ADD COLUMN claim_event_date TEXT",
+      );
+      sqlite.exec(
+        "UPDATE wishlist_items SET claim_event_date='2026-12-25' WHERE claimed_by_token IS NOT NULL",
+      );
+    })();
+  }
   for (const [name, definition] of Object.entries({
     gift_mode: "TEXT NOT NULL DEFAULT 'gift'",
     image_urls: "TEXT NOT NULL DEFAULT '[]'",

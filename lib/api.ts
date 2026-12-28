@@ -367,7 +367,10 @@ export const settingsApi = {
   },
 
   async updateSettings(
-    settings: Partial<Settings> & { birthdayUserIds?: string[] },
+    settings: Partial<Settings> & {
+      birthdayUserIds?: string[];
+      birthdayDates?: Record<string, string>;
+    },
   ) {
     const response = await fetch(`${API_BASE_URL}/settings`, {
       method: "PUT",

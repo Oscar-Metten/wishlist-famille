@@ -43,3 +43,13 @@ Sur `8c15382`, le lockfile installe notamment Next.js 16.4.6, React 19.3.1, Driz
 3. Vérifier les droits, la compatibilité des données et l’affichage sur ordinateur et iPhone. Exécuter `pnpm test`, `pnpm typecheck`, `pnpm build` et les contrôles ciblés. Actualiser ce contexte avec les décisions prises.
 4. Résumer les résultats et créer un commit local. Attendre la validation avant tout push et toute pull request vers `main`. Aucun push forcé. Aucune suppression de branche sans accord.
 5. Garder les secrets, configurations privées, bases et données familiales hors Git. Les instances de production ont des volumes distincts. Vérifier la cible à chaque intervention et suivre [DEPLOYMENT.md](DEPLOYMENT.md). Un déploiement ou redémarrage nécessite une validation explicite.
+
+## Archivage des cadeaux reçus
+
+La colonne nullable `wishlist_items.claim_event_date` est ajoutée au démarrage par une migration transactionnelle. Lors de son ajout, les réservations existantes sont associées à Noël 2026. Aucune autre réservation n’est modifiée lors des démarrages suivants. La date n’est pas incluse dans les réponses publiques des cadeaux.
+
+En mode anniversaire, l’administrateur définit une date par compte dans `settings.birthdayDates`. À la réservation, la date active et non passée du propriétaire est copiée dans le cadeau. Si elle manque ou est passée, la date reste indéterminée et l’archivage administrateur demeure bloqué. Hors mode anniversaire, la date est celle du prochain Noël. Désactiver le mode ou modifier une date ne change pas les réservations déjà enregistrées.
+
+`GET/POST /api/admin/archives` exige une session administrateur et ne traite que les réservations des listes partagées, après cinq jours calendaires en heure de Paris. L’action est transactionnelle et conserve les données du cadeau. Les participations financières ne sont pas concernées. Les propriétaires peuvent consulter les archives de leurs listes et restaurer un cadeau. Une restauration conserve sa réservation.
+
+Avant déploiement, vérifier la sauvegarde complète, la migration sur copie et les accès comme indiqué dans DEPLOYMENT.md. Les deux instances ont des bases indépendantes.
