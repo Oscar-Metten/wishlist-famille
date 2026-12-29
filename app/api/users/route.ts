@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { db, users, wishlists } from "@/lib/db";
+import { db, users, wishlists, settings } from "@/lib/db";
 import { birthdayUserIds } from "@/lib/birthday";
 import { and, count, eq } from "drizzle-orm";
 import { endpoint, requireAdmin, fail, text } from "@/lib/server";
@@ -9,6 +9,13 @@ export async function GET(r: NextRequest) {
     requireAdmin(r);
     return {
       birthdayUserIds: birthdayUserIds(),
+      birthdayDates: JSON.parse(
+        db
+          .select()
+          .from(settings)
+          .where(eq(settings.key, "birthdayDates"))
+          .get()?.value || "{}",
+      ),
       users: db
         .select({
           id: users.id,

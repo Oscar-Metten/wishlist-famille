@@ -67,3 +67,11 @@ Les tests couvrent les prix français, l’extraction produit, les adresses refu
 ## GitHub
 
 La branche de référence est `main` sur [Oscar-Metten/wishlist-famille](https://github.com/Oscar-Metten/wishlist-famille). Préparer chaque évolution sur une branche dédiée, puis attendre la validation avant de la pousser et d’ouvrir une pull request vers `main`. Le workflow « Vérifications » exécute les tests, le contrôle TypeScript et la construction. La publication d’une image sur GHCR est **manuelle** via le workflow dédié.
+
+## Cadeaux reçus et archivés
+
+L’administrateur peut ouvrir **Cadeaux reçus** dans son espace et sélectionner les cadeaux réservés à archiver. Le menu montre uniquement les listes partagées et attend cinq jours après l’événement. Les anciennes réservations sont associées à Noël 2026 et deviennent disponibles le 30 décembre 2026, à l’heure de Paris.
+
+Pour les prochaines réservations en mode anniversaire, renseigner la date de chaque personne dans **Mode anniversaire** avant la réservation. Cette date est conservée avec la réservation. Une date absente ou déjà passée au moment de la réservation laisse le cadeau protégé et exclu du menu d’archivage. Hors mode anniversaire, la réservation est associée au prochain Noël. Les participations aux cadeaux déjà achetés ne sont pas incluses dans ce menu.
+
+Chaque propriétaire retrouve ses cadeaux archivés dans sa liste et peut les remettre dans la liste active. Les photos et les informations du cadeau restent conservées. La remise en liste conserve la réservation existante.

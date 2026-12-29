@@ -2,6 +2,7 @@
 
 import { withFrenchDe } from "@/lib/format";
 import { useEffect, useState } from "react";
+import ArchiveSection from "@/components/admin/ArchiveSection";
 import AccountsSection from "@/components/admin/AccountsSection";
 import PasswordSection from "@/components/admin/PasswordSection";
 import ProtectedRoute from "@/components/protected-route";
@@ -61,7 +62,7 @@ export default function AdminPage() {
       await Promise.all(
         data.map(async (w) => {
           const items = await itemsApi.getAll(w.id, true);
-          counts[w.id] = items.length;
+          counts[w.id] = items.filter((item) => !item.isArchived).length;
         }),
       );
       setItemCounts(counts);
@@ -195,6 +196,7 @@ export default function AdminPage() {
                 {/* Settings Section */}
                 {user?.role === "admin" && (
                   <>
+                    <ArchiveSection onChange={fetchWishlists} />
                     <AccountsSection />
                     <SettingsSection
                       settings={settings}

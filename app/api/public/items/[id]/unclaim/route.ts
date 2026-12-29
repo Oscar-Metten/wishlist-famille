@@ -30,10 +30,15 @@ export async function POST(
         claimedByNote: null,
         claimedByToken: null,
         claimedAt: null,
+        claimEventDate: null,
         isPurchased: false,
       })
       .where(
-        and(eq(wishlistItems.id, id), eq(wishlistItems.claimedByToken, proof)),
+        and(
+          eq(wishlistItems.id, id),
+          eq(wishlistItems.claimedByToken, proof),
+          eq(wishlistItems.isArchived, false),
+        ),
       )
       .run();
     if (!updated.changes)

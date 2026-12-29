@@ -1,3 +1,4 @@
+import { validEventDate } from "@/lib/event-date";
 import { validateBirthdaySelection } from "@/lib/birthday";
 import { NextRequest } from "next/server";
 import { db, settings } from "@/lib/db";
@@ -40,6 +41,23 @@ export async function PUT(r: NextRequest) {
       changes.birthdayUserIds = JSON.stringify(
         validateBirthdaySelection(body.birthdayUserIds),
       );
+    if (body.birthdayDates !== undefined) {
+      if (
+        !body.birthdayDates ||
+        typeof body.birthdayDates !== "object" ||
+        Array.isArray(body.birthdayDates)
+      )
+        fail(400, "Dates invalides.");
+      const entries = Object.entries(body.birthdayDates);
+      validateBirthdaySelection(entries.map(([id]) => id));
+      if (
+        entries.some(
+          ([, date]) => typeof date !== "string" || !validEventDate(date),
+        )
+      )
+        fail(400, "Date d’anniversaire invalide.");
+      changes.birthdayDates = JSON.stringify(body.birthdayDates);
+    }
     if (body.siteTitle !== undefined)
       changes.siteTitle = text(body.siteTitle, 100);
     if (body.homepageSubtext !== undefined)

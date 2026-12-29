@@ -99,7 +99,7 @@ export function safeItem(
   request: NextRequest,
   hideClaims = false,
 ) {
-  const { claimedByToken, ...safe } = item;
+  const { claimedByToken, claimEventDate, ...safe } = item;
   return {
     ...safe,
     imageUrls: itemImageUrls(item),

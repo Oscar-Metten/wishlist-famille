@@ -76,6 +76,7 @@ export const wishlistItems = sqliteTable("wishlist_items", {
   claimedByNote: text("claimed_by_note"),
   claimedByToken: text("claimed_by_token").unique(),
   claimedAt: integer("claimed_at", { mode: "timestamp" }),
+  claimEventDate: text("claim_event_date"),
   isPurchased: integer("is_purchased", { mode: "boolean" })
     .notNull()
     .default(false),

@@ -27,6 +27,7 @@ import {
   isPublicAddress,
   validateTarget,
 } from "../lib/scraping/service";
+import * as archives from "../app/api/admin/archives/route";
 import * as accounts from "../app/api/users/route";
 import * as lists from "../app/api/wishlists/route";
 import * as list from "../app/api/wishlists/[id]/route";
@@ -38,6 +39,8 @@ import * as claims from "../app/api/public/items/[id]/claim/route";
 import * as participation from "../app/api/public/items/[id]/contribution/route";
 import * as publicLists from "../app/api/public/wishlists/route";
 import * as publicList from "../app/api/[slug]/route";
+import { parisDate } from "../lib/event-date";
+import { tokenHash } from "../lib/server";
 import { paymentReminder } from "../lib/reminder";
 import * as cancellations from "../app/api/public/items/[id]/unclaim/route";
 import * as uploads from "../app/uploads/route";
@@ -520,6 +523,218 @@ test("Parcours familial : isolation, import photos, réservations et sessions", 
         })
       ).json();
       assert.equal(page.wishlist.ownerUsername, "alice");
+    },
+  );
+  await t.test(
+    "réservation : événement anniversaire mémorisé et date non exposée",
+    async () => {
+      const birthday = "2999-01-01";
+      assert.equal(
+        (
+          await settings.PUT(
+            req(
+              "/x",
+              "PUT",
+              { birthdayUserIds: [a.id], birthdayDates: { [a.id]: birthday } },
+              admin,
+            ),
+          )
+        ).status,
+        200,
+      );
+      assert.equal(
+        (
+          await settings.PUT(
+            req(
+              "/x",
+              "PUT",
+              { birthdayDates: { [a.id]: "2026-02-30" } },
+              admin,
+            ),
+          )
+        ).status,
+        400,
+      );
+      const created = await items.POST(
+        req("/x", "POST", { name: "Cadeau futur" }, alice),
+        context(al.id),
+      );
+      const id = (await created.json()).item.id;
+      assert.equal(
+        (await claims.POST(req("/x", "POST", {}), context(id))).status,
+        200,
+      );
+      assert.equal(
+        db.select().from(wishlistItems).where(eq(wishlistItems.id, id)).get()!
+          .claimEventDate,
+        birthday,
+      );
+      const publicResponse = await (
+        await items.GET(req("/x"), context(al.id))
+      ).text();
+      assert.ok(!publicResponse.includes("claimEventDate"));
+      assert.equal(
+        (await settings.PUT(req("/x", "PUT", { birthdayDates: {} }, admin)))
+          .status,
+        200,
+      );
+      const undated = await items.POST(
+        req("/x", "POST", { name: "Anniversaire sans date" }, alice),
+        context(al.id),
+      );
+      const uid = (await undated.json()).item.id;
+      assert.equal(
+        (await claims.POST(req("/x", "POST", {}), context(uid))).status,
+        200,
+      );
+      assert.equal(
+        db.select().from(wishlistItems).where(eq(wishlistItems.id, uid)).get()!
+          .claimEventDate,
+        null,
+      );
+      assert.equal(
+        (await archives.POST(req("/x", "POST", { ids: [uid] }, admin))).status,
+        409,
+      );
+      db.delete(wishlistItems).where(eq(wishlistItems.id, uid)).run();
+      assert.equal(
+        (await settings.PUT(req("/x", "PUT", { birthdayUserIds: [] }, admin)))
+          .status,
+        200,
+      );
+      assert.equal(
+        db.select().from(wishlistItems).where(eq(wishlistItems.id, id)).get()!
+          .claimEventDate,
+        birthday,
+      );
+      db.delete(wishlistItems).where(eq(wishlistItems.id, id)).run();
+      const christmas = await items.POST(
+        req("/x", "POST", { name: "Noël futur" }, alice),
+        context(al.id),
+      );
+      const cid = (await christmas.json()).item.id;
+      assert.equal(
+        (await claims.POST(req("/x", "POST", {}), context(cid))).status,
+        200,
+      );
+      const today = parisDate();
+      const year = Number(today.slice(0, 4));
+      assert.equal(
+        db.select().from(wishlistItems).where(eq(wishlistItems.id, cid)).get()!
+          .claimEventDate,
+        `${today <= `${year}-12-25` ? year : year + 1}-12-25`,
+      );
+      db.delete(wishlistItems).where(eq(wishlistItems.id, cid)).run();
+    },
+  );
+  await t.test(
+    "archives : limites de date, listes partagées et droits",
+    async () => {
+      const make = (listId: string, name: string, date: string | null) =>
+        db
+          .insert(wishlistItems)
+          .values({
+            wishlistId: listId,
+            name,
+            claimedByToken: name,
+            claimedAt: new Date(),
+            claimEventDate: date,
+          })
+          .returning()
+          .get()!;
+      const ready = make(al.id, "Réservation ancienne", "2020-12-25");
+      db.update(wishlistItems)
+        .set({ claimedByToken: tokenHash("preuve-test") })
+        .where(eq(wishlistItems.id, ready.id))
+        .run();
+      const future = make(al.id, "Réservation future", "2999-12-25");
+      const unknown = make(al.id, "Sans date", null);
+      const privateGift = make(bl.id, "Cadeau privé", "2020-12-25");
+      assert.equal((await archives.GET(req("/x"))).status, 401);
+      assert.equal(
+        (await archives.GET(req("/x", "GET", undefined, alice))).status,
+        403,
+      );
+      assert.equal(
+        (await archives.POST(req("/x", "POST", { ids: [ready.id] }, alice)))
+          .status,
+        403,
+      );
+      const available = await (
+        await archives.GET(req("/x", "GET", undefined, admin))
+      ).json();
+      assert.deepEqual(
+        available.items.map((g: { id: string }) => g.id),
+        [ready.id],
+      );
+      assert.equal(
+        (
+          await archives.POST(
+            req("/x", "POST", { ids: [ready.id, future.id] }, admin),
+          )
+        ).status,
+        409,
+      );
+      assert.equal(
+        db
+          .select()
+          .from(wishlistItems)
+          .where(eq(wishlistItems.id, ready.id))
+          .get()!.isArchived,
+        false,
+      );
+      for (const id of [future.id, unknown.id, privateGift.id])
+        assert.equal(
+          (await archives.POST(req("/x", "POST", { ids: [id] }, admin))).status,
+          409,
+        );
+      assert.equal(
+        (await archives.POST(req("/x", "POST", { ids: [ready.id] }, admin)))
+          .status,
+        200,
+      );
+      const saved = db
+        .select()
+        .from(wishlistItems)
+        .where(eq(wishlistItems.id, ready.id))
+        .get()!;
+      assert.equal(saved.isArchived, true);
+      assert.equal(saved.isPurchased, true);
+      assert.ok(saved.claimedByToken);
+      assert.equal(
+        (
+          await cancellations.POST(
+            req("/x", "POST", {}, `claim_${ready.id}=preuve-test`),
+            context(ready.id),
+          )
+        ).status,
+        403,
+      );
+      assert.ok(
+        db
+          .select()
+          .from(wishlistItems)
+          .where(eq(wishlistItems.id, ready.id))
+          .get()!.claimedByToken,
+      );
+
+      assert.equal(
+        (await archives.POST(req("/x", "POST", { ids: [ready.id] }, admin)))
+          .status,
+        409,
+      );
+      assert.equal((await items.GET(req("/x"), context(al.id))).status, 200);
+      const visible = await (await items.GET(req("/x"), context(al.id))).json();
+      assert.ok(!visible.items.some((i: { id: string }) => i.id === ready.id));
+      const own = await (
+        await items.GET(
+          req("/x?manage=1", "GET", undefined, alice),
+          context(al.id),
+        )
+      ).json();
+      assert.ok(own.items.some((i: { id: string }) => i.id === ready.id));
+      for (const g of [ready, future, unknown, privateGift])
+        db.delete(wishlistItems).where(eq(wishlistItems.id, g.id)).run();
     },
   );
   await t.test(

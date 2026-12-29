@@ -10,6 +10,9 @@ import {
   fail,
 } from "@/lib/server";
 import { randomBytes } from "node:crypto";
+import { validEventDate, parisDate } from "@/lib/event-date";
+import { birthdayUserIds } from "@/lib/birthday";
+import { settings } from "@/lib/db";
 import { isSecureCookie } from "@/lib/auth/utils";
 export async function POST(
   r: NextRequest,
@@ -38,6 +41,25 @@ export async function POST(
       fail(403, "Vous ne pouvez pas réserver vos propres cadeaux.");
     const body = await r.json(),
       token = randomBytes(32).toString("hex");
+    const today = parisDate();
+    let eventDate: string | null = null;
+    if (list.ownerId && birthdayUserIds().includes(list.ownerId)) {
+      const row = db
+        .select()
+        .from(settings)
+        .where(eq(settings.key, "birthdayDates"))
+        .get();
+      const dates = row
+        ? (JSON.parse(row.value) as Record<string, string>)
+        : {};
+      eventDate = dates[list.ownerId] || null;
+      // A stale or missing date cannot expose the reservation.
+      if (eventDate && (!validEventDate(eventDate) || eventDate < today))
+        eventDate = null;
+    } else {
+      const year = Number(today.slice(0, 4));
+      eventDate = `${today <= `${year}-12-25` ? year : year + 1}-12-25`;
+    }
     const updated = db
       .update(wishlistItems)
       .set({
@@ -45,6 +67,7 @@ export async function POST(
         claimedByNote: text(body.note, 500) || null,
         claimedByToken: tokenHash(token),
         claimedAt: new Date(),
+        claimEventDate: eventDate,
       })
       .where(
         and(

@@ -145,11 +145,18 @@ export default function WishlistCard({
   };
 
   const handleMoveItemUp = async (itemId: string) => {
-    const currentIndex = wishlistItems.findIndex((item) => item.id === itemId);
+    const currentIndex = wishlistItems
+      .filter((item) => !item.isArchived)
+      .findIndex((item) => item.id === itemId);
     if (currentIndex <= 0) return;
 
     try {
-      await itemsApi.reorder(itemId, currentIndex - 1);
+      await itemsApi.reorder(
+        itemId,
+        wishlistItems.findIndex(
+          (item) => item.id === activeItems[currentIndex - 1].id,
+        ),
+      );
       const updatedItems = await itemsApi.getAll(wishlist.id, true);
       setWishlistItems(updatedItems);
     } catch (error: any) {
@@ -158,12 +165,23 @@ export default function WishlistCard({
   };
 
   const handleMoveItemDown = async (itemId: string) => {
-    const currentIndex = wishlistItems.findIndex((item) => item.id === itemId);
-    if (currentIndex === -1 || currentIndex === wishlistItems.length - 1)
+    const currentIndex = wishlistItems
+      .filter((item) => !item.isArchived)
+      .findIndex((item) => item.id === itemId);
+    if (
+      currentIndex === -1 ||
+      currentIndex ===
+        wishlistItems.filter((item) => !item.isArchived).length - 1
+    )
       return;
 
     try {
-      await itemsApi.reorder(itemId, currentIndex + 1);
+      await itemsApi.reorder(
+        itemId,
+        wishlistItems.findIndex(
+          (item) => item.id === activeItems[currentIndex + 1].id,
+        ),
+      );
       const updatedItems = await itemsApi.getAll(wishlist.id, true);
       setWishlistItems(updatedItems);
     } catch (error: any) {
@@ -171,6 +189,18 @@ export default function WishlistCard({
     }
   };
 
+  const setArchived = async (item: Item, archived: boolean) => {
+    try {
+      await itemsApi.update(item.id, { isArchived: archived });
+      setWishlistItems(await itemsApi.getAll(wishlist.id, true));
+      onItemsChange();
+    } catch {
+      alert("Impossible de modifier l’archive du cadeau.");
+    }
+  };
+
+  const activeItems = wishlistItems.filter((item) => !item.isArchived);
+  const archivedItems = wishlistItems.filter((item) => item.isArchived);
   const editingItem = wishlistItems.find((item) => item.id === editingItemId);
 
   return (
@@ -515,7 +545,7 @@ export default function WishlistCard({
         <div className="p-3 sm:p-5 bg-gray-50 dark:bg-gray-900/50">
           <div className="flex flex-wrap gap-2 justify-between items-center mb-4">
             <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Cadeaux ({wishlistItems.length})
+              Cadeaux ({activeItems.length})
             </h4>
             <button
               onClick={() => {
@@ -542,13 +572,13 @@ export default function WishlistCard({
           )}
 
           {/* Items List */}
-          {wishlistItems.length === 0 ? (
+          {activeItems.length === 0 ? (
             <p className="text-base text-gray-500 dark:text-gray-400 text-center py-4">
               Aucune idée pour le moment.
             </p>
           ) : (
             <div className="space-y-3">
-              {wishlistItems.map((item, index) => (
+              {activeItems.map((item, index) => (
                 <div key={item.id}>
                   {editingItemId === item.id ? (
                     <ItemForm
@@ -565,13 +595,39 @@ export default function WishlistCard({
                       onMoveUp={() => handleMoveItemUp(item.id)}
                       onMoveDown={() => handleMoveItemDown(item.id)}
                       isFirst={index === 0}
-                      isLast={index === wishlistItems.length - 1}
+                      isLast={index === activeItems.length - 1}
                     />
                   )}
                 </div>
               ))}
             </div>
           )}
+          <details className="mt-5 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+            <summary className="cursor-pointer font-semibold">
+              Cadeaux archivés ({archivedItems.length})
+            </summary>
+            {archivedItems.length === 0 ? (
+              <p className="mt-3">Aucun cadeau archivé.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {archivedItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span className="break-all">{item.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setArchived(item, false)}
+                      className="min-h-11 px-3 underline text-indigo-700 dark:text-indigo-300"
+                    >
+                      Remettre dans la liste
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
         </div>
       )}
     </div>

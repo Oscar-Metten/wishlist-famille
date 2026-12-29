@@ -6,6 +6,7 @@ import { settingsApi, type SessionUser } from "@/lib/api";
 export type FamilyAccounts = {
   users: (SessionUser & { sharedCount: number })[];
   birthdayUserIds: string[];
+  birthdayDates: Record<string, string>;
 };
 
 export default function BirthdaySection({
@@ -19,6 +20,7 @@ export default function BirthdaySection({
 }) {
   const { users, birthdayUserIds } = accounts;
   const [draft, setDraft] = useState<string[] | null>(null);
+  const [dates, setDates] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const active = birthdayUserIds.length > 0;
@@ -33,7 +35,12 @@ export default function BirthdaySection({
     setBusy(true);
     setError("");
     try {
-      await settingsApi.updateSettings({ birthdayUserIds: ids });
+      await settingsApi.updateSettings({
+        birthdayUserIds: ids,
+        birthdayDates: Object.fromEntries(
+          Object.entries(dates).filter(([, value]) => value),
+        ),
+      });
       onSave(ids);
       setDraft(null);
     } catch (e) {
@@ -75,7 +82,10 @@ export default function BirthdaySection({
               setBusy(true);
               setError("");
               const latest = await onRefresh();
-              if (latest) setDraft(latest.birthdayUserIds);
+              if (latest) {
+                setDraft(latest.birthdayUserIds);
+                setDates(latest.birthdayDates || {});
+              }
               setBusy(false);
             }}
           >
@@ -129,6 +139,25 @@ export default function BirthdaySection({
               );
             })}
           </div>
+          {users
+            .filter((u) => draft.includes(u.id))
+            .map((u) => (
+              <label key={u.id} className="block mt-3 text-sm font-medium">
+                Date de l’anniversaire de {u.displayName}
+                <input
+                  type="date"
+                  value={dates[u.id] || ""}
+                  onChange={(e) =>
+                    setDates({ ...dates, [u.id]: e.target.value })
+                  }
+                  className="block mt-1 min-h-11 w-full sm:w-auto border rounded-lg p-2"
+                />
+              </label>
+            ))}
+          <p className="mt-2 text-sm">
+            Renseignez la date pour permettre l’archivage des nouvelles
+            réservations cinq jours après. Sans date, elles restent protégées.
+          </p>
           <p className="mt-3 text-sm" role="status">
             {!draft.length
               ? "Sélectionnez au moins une personne."
